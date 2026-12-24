@@ -2,12 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>The Peach Barn, 12 weeks</title>
+<title>Thrive By Blake</title>
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Peach Barn 12">
+<meta name="apple-mobile-web-app-title" content="Thrive By Blake">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#121014">
 <style>
@@ -103,7 +103,7 @@ body.authing nav,body.authing .clock,body.authing .timer{display:none}
 </head>
 <body>
 <div class="wrap">
-<header><h1>The Peach Barn</h1><span class="sync" id="sync">Loading</span></header>
+<header><h1>Thrive By Blake</h1><span class="sync" id="sync">Loading</span></header>
 <main id="main"></main>
 </div>
 <div class="timer" id="timer" hidden><span id="timerTxt" role="timer"></span><div><button data-a="radd">+30 s</button> <button data-a="rend">Done</button></div></div>
@@ -1304,7 +1304,7 @@ const setPhase=(p,m)=>{phase=p;phaseMsg=m||'';document.body.classList.toggle('au
 function authHTML(){if(phase==='load')return '<div class="card"><p>Loading your workouts…</p></div>';
   if(phase==='closed')return `<div class="card"><h2 class="big">This program isn't open yet</h2><p>Your workouts are in the app you already use.</p><a class="btn p wide" style="text-align:center;text-decoration:none" href="${esc(HOST.HOME)}">Open your app</a><button class="btn wide" data-a="signout">Sign in as someone else</button></div>`;
   if(phase==='down')return `<div class="card"><h2 class="big">No connection</h2><p>I couldn't reach the sign-in. Check your signal and try again.</p><button class="btn p wide" data-a="again">Try again</button></div>`;
-  const f=phase==='forgot';return `<form class="card" id="auth"><h2 class="big">${f?'Reset your password':'Sign in'}</h2><p class="note">${f?'Enter your email and you will get a link. It opens your current app, where you set a new password. Then come back here and sign in.':'Use the same email and password as your current app.'}</p>
+  const f=phase==='forgot';return `<form class="card" id="auth"><h2 class="big">${f?'Reset your password':'Sign in to Thrive By Blake'}</h2><p class="note">${f?'Enter your email and you will get a link. It opens your current app, where you set a new password. Then come back here and sign in.':'Use the same email and password as your current app.'}</p>
   <label class="fl" for="auE">Email</label><input type="email" id="auE" autocomplete="email" inputmode="email" autocapitalize="none">${f?'':'<label class="fl" for="auP">Password</label><input type="password" id="auP" autocomplete="current-password">'}
   <p class="notice" id="auM" role="alert"${phaseMsg?'':' hidden'}>${esc(phaseMsg)}</p><button class="btn p wide tall" id="auGo">${f?'Send the link':'Sign in'}</button><button type="button" class="lk" data-a="${f?'tosignin':'toforgot'}">${f?'Back to sign in':'Forgot your password?'}</button></form>`;}
 const typing=()=>{const e=document.activeElement;return !!(e&&/INPUT|TEXTAREA/.test(e.tagName))||!!run||!$('sheet').hidden;};
