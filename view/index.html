@@ -1,0 +1,1483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Blake’s Log</title>
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" type="image/png" href="icon.png">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Blake’s Log">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#121014">
+<style>
+:root{color-scheme:dark;--bg:#121014;--card:#1b181f;--card2:#25212b;--line:#332d3a;--tx:#f0ecf2;--mut:#aca4b7;--acc:#f0a070;--acc2:#7fd1b9;--red:#f08a94;--blue:#8db4ff}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+body{padding:env(safe-area-inset-top) 0 calc(230px + env(safe-area-inset-bottom))}
+button{font:inherit;color:inherit;cursor:pointer;white-space:normal}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.wrap{max-width:680px;margin:0 auto}
+header{padding:14px 16px 10px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+header h1{margin:0;font-size:18px}
+.sync{font-size:13px;color:var(--mut);padding:3px 9px;border:1px solid var(--line);border-radius:999px;flex:none}
+.sync.ok{color:var(--acc2);border-color:#2f5a4c}.sync.warn{color:var(--acc);border-color:#6a4a2a}
+main{padding:0 12px}
+.big{font-size:24px;line-height:1.15;margin:12px 2px 6px}
+.sub,.note{color:var(--mut);font-size:14px;margin:4px 2px 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 12px}
+.weekbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 8px;text-align:center}
+.weekbar b{font-size:17px;display:block}.weekbar span{color:var(--mut);font-size:13px}
+.arrow{background:var(--card);border:1px solid var(--line);border-radius:10px;width:44px;height:44px;font-size:22px}.arrow:disabled{opacity:.3}
+.daytabs{display:flex;gap:6px}
+.daytabs button{flex:1;min-height:44px;background:var(--card);border:1px solid var(--line);color:var(--mut);padding:8px 4px;border-radius:10px;font-size:14px;font-weight:600}
+.daytabs button.on{background:var(--acc);color:#2a1408;border-color:var(--acc)}
+.notice{background:#33291a;border:1px solid #6a4a2a;border-radius:12px;padding:12px;margin:8px 0 12px;font-size:15px}
+.done-banner{background:#163a2e;border:1px solid #2f5a4c;color:var(--acc2);padding:10px 12px;border-radius:10px;margin:6px 0 12px;font-size:15px}
+.seg{display:flex;background:var(--card2);border-radius:10px;padding:3px;margin:8px 0 12px}
+.seg button{flex:1;min-height:42px;background:transparent;border:0;color:var(--mut);border-radius:8px;font-weight:600;font-size:15px;padding:4px}
+.seg button.on{background:var(--acc);color:#2a1408}
+.pairhead{margin:0 0 10px;color:var(--blue);font-size:14px;font-weight:600}
+.lift+.lift{border-top:1px solid var(--line);margin-top:14px;padding-top:14px}
+.ex-head{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:8px}
+.ex-name{font-weight:700;font-size:17px;line-height:1.25;margin:0 0 4px}
+.ex-btn{white-space:nowrap}.ex-btn .btn{display:inline-block;margin-inline-start:6px}
+.tags{display:flex;flex-wrap:wrap;gap:4px}
+.tag{font-size:13px;padding:1px 8px;border-radius:6px;background:var(--card2);color:var(--mut)}
+.tag.b{background:#4a2c1a;color:#ffc39c}.tag.hv{background:#4a2027;color:#ffb3ba}
+.tgt{margin:6px 0 2px;font-size:15px}.why{margin:2px 0 8px;color:var(--mut);font-size:14px}.why:empty{display:none}
+.sets{display:grid;grid-template-columns:34px 1fr 1fr;gap:6px;align-items:center}.sets.nw{grid-template-columns:34px 1fr}
+.sets .h{font-size:13px;color:var(--mut);text-align:center}.sets .n{color:var(--mut);text-align:center}
+input[type=text],input[type=date],select,textarea{width:100%;background:#0d0b10;border:1px solid var(--line);color:var(--tx);border-radius:9px;padding:10px 8px;font:inherit;font-size:17px;min-height:46px}
+.sets input,.stin input{text-align:center}
+input.pre{color:var(--acc2)}input.mx{border-color:var(--acc)}input:disabled{opacity:.75}
+input::placeholder,textarea::placeholder{color:#756c80}
+textarea{min-height:84px;font-size:14px}
+.btn{flex:1;background:var(--card2);border:1px solid var(--line);padding:10px 12px;border-radius:10px;font-size:15px;font-weight:600;min-height:46px}
+.btn.p{background:var(--acc);color:#2a1408;border-color:var(--acc)}.btn.g{background:var(--acc2);color:#042117;border-color:var(--acc2)}
+.btn.sm{min-height:44px;padding:6px 12px;font-size:14px;flex:none}.btn.wide{display:block;width:100%;margin-top:10px}.btn.tall{min-height:54px;font-size:17px;margin-bottom:12px}.btn.danger{color:var(--red)}
+.row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.row .btn{flex:1 1 100px}
+.lk{background:none;border:0;color:var(--acc);padding:6px 0;text-decoration:underline;text-underline-offset:3px;text-align:start;font-size:15px}
+.ol{margin:8px 0;padding-inline-start:22px;font-size:15px}.ol li{margin-bottom:8px}
+.st{display:grid;grid-template-columns:minmax(0,1fr) 132px;gap:10px;align-items:start}.st .why{margin:0}
+.stin{display:grid;grid-template-columns:1fr 1fr;gap:6px}.stin.one input{grid-column:2}
+.circ{border-color:#2f4a5e}.cool{border-color:#2f5a4c}
+.opt{display:block;width:100%;text-align:start;background:var(--card2);border:1px solid var(--line);padding:12px;border-radius:10px;margin:8px 0 0;min-height:46px}
+.opt small{display:block;color:var(--mut);font-size:14px}.opt.cur{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.ck{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px}.ck input{width:22px;height:22px;accent-color:var(--acc);flex:none}
+.fl{display:block;color:var(--mut);font-size:14px;margin:12px 0 4px}
+.mrow{display:grid;grid-template-columns:38px minmax(0,1fr);gap:6px;margin-bottom:6px}
+.mw{display:flex;flex-direction:column;align-items:center;justify-content:center}.mw span{color:var(--mut);font-size:13px}
+.mc{display:grid;gap:6px}
+.mc button{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 6px;text-align:start;min-height:56px;font-size:14px}.mc button b{display:block;line-height:1.2}.mc button span{color:var(--mut);font-size:13px}
+.mc button.hv{background:#3a2114;border-color:#7a4a2c}.mc button.done{opacity:.65}.mc button.next{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.hrow{display:flex;justify-content:space-between;gap:10px;align-items:center;width:100%;background:none;border:0;border-top:1px solid var(--line);padding:11px 0;text-align:start;min-height:46px;font-size:15px}.hrow span{color:var(--mut);font-size:14px;text-align:end;flex:none;max-width:50%}
+svg{width:100%;height:auto;display:block}svg text{fill:var(--tx);font-size:13px;font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:7px 4px;border-bottom:1px solid var(--line);text-align:start}th{color:var(--mut);font-weight:600}
+.pk>div{padding:9px 0;border-top:1px solid var(--line)}.pk b{display:block}.pk span{color:var(--mut);font-size:14px}.pk strong{color:var(--tx)}
+nav{position:fixed;bottom:0;left:0;right:0;background:#0d0b10;border-top:1px solid var(--line);z-index:6;padding-bottom:env(safe-area-inset-bottom)}
+nav div{display:flex;max-width:680px;margin:0 auto}
+nav a{flex:1;text-align:center;color:var(--mut);text-decoration:none;font-size:14px;font-weight:600;padding:16px 0}nav a.on{color:var(--acc);box-shadow:inset 0 3px 0 var(--acc)}
+.timer{position:fixed;left:12px;right:12px;bottom:calc(64px + env(safe-area-inset-bottom));max-width:656px;margin:0 auto;background:var(--acc);color:#2a1408;border-radius:12px;padding:8px 14px;display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:19px;z-index:7}
+.timer.done{background:var(--acc2)}.timer button{background:rgba(0,0,0,.16);border:0;padding:6px 14px;border-radius:8px;font-weight:700;font-size:15px;min-height:42px}
+.clock{position:fixed;left:12px;right:12px;bottom:calc(64px + env(safe-area-inset-bottom));max-width:656px;margin:0 auto;background:#26384a;border:1px solid #4c6a85;border-radius:14px;padding:9px 12px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;z-index:7}.clock>div:first-child{flex:1 1 180px}.clock>strong{flex:none}
+.clock b{display:block;font-size:15px}.clock span{display:block;color:#c5d3e0;font-size:14px}.clock strong{display:block;font-size:34px;line-height:1.05;font-variant-numeric:tabular-nums}
+.clock .cb{flex:0 0 100%;display:flex;gap:6px}.cb button{flex:1;min-height:42px;background:rgba(255,255,255,.12);border:0;border-radius:8px;font-weight:700;font-size:15px}
+.clock.soon{background:var(--acc);border-color:var(--acc);color:#2a1408}.clock.soon span{color:#2a1408}.clock.go{background:var(--acc2);border-color:var(--acc2);color:#042117}.clock.go span{color:#042117}.clock.soon button,.clock.go button{background:rgba(0,0,0,.16)}
+.clk{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 12px;color:var(--mut);font-size:14px}
+.pair{scroll-margin-top:10px}
+.toast{position:fixed;left:16px;right:16px;bottom:calc(130px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto;background:var(--tx);color:#1b181f;border-radius:12px;padding:12px 14px;font-size:15px;z-index:30}
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:20}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-width:680px;margin:0 auto;background:var(--card);border-radius:18px 18px 0 0;padding:18px 16px calc(20px + env(safe-area-inset-bottom));max-height:84vh;overflow:auto;z-index:21}
+.sheet h3{margin:0 0 8px;font-size:19px}
+.og{display:grid;grid-template-columns:minmax(0,1fr) 64px 64px;gap:6px;margin-top:8px}
+#runner{position:fixed;inset:0;z-index:40;background:#1d2a36;display:flex;align-items:center;justify-content:center;overflow:auto;padding:calc(16px + env(safe-area-inset-top)) 18px calc(16px + env(safe-area-inset-bottom))}
+#runner.work{background:var(--acc);color:#2a1408}#runner.cooling{background:#1f4a3d}
+#runner.work .btn,#runner.work .btn.p{background:rgba(42,20,8,.14);border-color:rgba(42,20,8,.3);color:#2a1408}#runner.work .lk{color:#2a1408}
+.rin{width:100%;max-width:520px;text-align:center}.rin h2{font-size:30px;line-height:1.1;margin:6px 0}.rr{font-weight:700;margin:0}.rt{font-size:min(38vw,190px);line-height:1;font-weight:800;font-variant-numeric:tabular-nums}.rside{font-weight:700;font-size:20px;min-height:28px;margin:4px 0}.rc{font-size:16px;margin:6px 0}.rw{font-weight:700;font-size:20px;margin:8px 0}
+.rin .lk{margin-top:14px;min-height:44px}
+input[type=email],input[type=password]{width:100%;background:#0d0b10;border:1px solid var(--line);color:var(--tx);border-radius:9px;padding:10px 8px;font:inherit;font-size:17px;min-height:46px}
+body.authing nav,body.authing .clock,body.authing .timer{display:none}
+.viewbar{margin:0 12px 10px;padding:9px 12px;background:#26384a;border:1px solid #4c6a85;border-radius:12px;font-size:14px}.viewbar b{display:block}.viewbar span{color:#c5d3e0}
+input:disabled,select:disabled{opacity:1;-webkit-text-fill-color:currentColor}input:disabled::placeholder{-webkit-text-fill-color:#756c80}
+.sets input:disabled:not(.pre):not(:placeholder-shown),.stin input:disabled:not(.pre):not(:placeholder-shown){font-weight:700;border-color:#6a6076}
+button:disabled{cursor:default}.btn:disabled,.seg button:disabled:not(.on),.opt:disabled:not(.cur),.lk:disabled{opacity:.42}.sheet .opt:disabled{opacity:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>Thrive By Blake</h1><span class="sync" id="sync">Loading</span></header>
+<div class="viewbar" id="viewbar" hidden></div>
+<main id="main"></main>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
+<div class="sheet-bg" id="sheetBg" hidden></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" tabindex="-1" hidden></div>
+<nav><div><a href="#today">Workout</a><a href="#program">Program</a><a href="#history">History</a><a href="#options">Settings</a></div></nav>
+<script src="supabase.js"></script>
+<script>
+// ---------- SIGN-IN AND READING (view-only copy) ----------
+// This page only reads. It has no code that writes to any log, and the database refuses a write from a viewer anyway (schema-view.sql).
+const HOST=(()=>{
+const URL_='https://hzkqvdkmnaxpnxvvpbfy.supabase.co',KEY_='sb_publishable_lwUaZn4-nAq-mS6v6TFzoQ_HSdi7mc7';
+const LAST='thrive-view-last',AUTH='thrive-view-auth';// its own names, so it never mixes with the training app on the same phone
+const HOME=new URL('../',location.href).href.split(/[?#]/)[0];
+let sb=null,me=null;
+const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}},lsSet=(k,v)=>{try{v===null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
+const net=e=>!!e&&(e.name==='AuthRetryableFetchError'||e.status===0||e.status>=500||/fetch|network|timeout|load failed/i.test(e.message||''));
+const cap=(p,ms=12000)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('network timeout')),ms))]);
+function client(){if(!sb&&window.supabase)sb=window.supabase.createClient(URL_,KEY_,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storageKey:AUTH,storage:window.localStorage}});return sb;}
+// -> {state:'in'|'out'|'closed'|'offline'|'down', me}. me.owner is whose log this sign-in may read.
+async function who(){try{if(!client())throw new Error('network: sign-in code missing');
+    const {data,error}=await cap(sb.auth.getSession());if(error&&net(error))throw error;const s=data&&data.session;
+    if(!s)return {state:'out'};
+    const r=await cap(sb.from('log_viewers').select('owner_id').eq('viewer_id',s.user.id).maybeSingle());
+    if(r.error&&!/^(42P01|42501|PGRST205)$/.test(r.error.code||''))throw r.error;
+    if(!r.data)return {state:'closed'};
+    me={id:s.user.id,owner:r.data.owner_id,name:s.user.email||''};lsSet(LAST,me);return {state:'in',me};
+  }catch(e){const l=lsGet(LAST);if(l&&l.id&&l.owner){me=l;return {state:'offline',me};}return {state:'down'};}}
+async function signIn(email,password){if(!client())return 'No connection. Try again in a minute.';let r;try{r=await cap(sb.auth.signInWithPassword({email,password}));}catch(e){return 'No connection. Try again in a minute.';}
+  if(!r.error)return '';return net(r.error)?'No connection. Try again in a minute.':/invalid/i.test(r.error.message)?'Wrong email or password.':r.error.message;}
+async function forgot(email){try{const {error}=await cap(client().auth.resetPasswordForEmail(email,{redirectTo:HOME}));return error?error.message:'';}catch(e){return 'No connection. Try again in a minute.';}}
+async function signOut(){lsSet(LAST,null);try{await cap(client().auth.signOut({scope:'local'}),4000);}catch(e){lsSet(AUTH,null);}me=null;}
+// 0 means the row can't be seen: nothing saved yet, or this sign-in was taken off the list
+async function stamp(){const r=await cap(sb.from('logs12').select('updated_at').eq('user_id',me.owner).maybeSingle());if(r.error)throw r.error;return r.data?+r.data.updated_at:0;}
+async function get(){const r=await cap(sb.from('logs12').select('json').eq('user_id',me.owner).maybeSingle());if(r.error)throw r.error;return r.data&&r.data.json&&r.data.json.pb12?r.data.json:null;}
+// 'in' signed in, 'out' signed out for good, 'net' can't tell without a connection
+const live=async()=>{try{const {data,error}=await cap(client().auth.getSession());if(data&&data.session)return data.session.user.id===me.id?'in':'out';return error&&net(error)||navigator.onLine===false?'net':'out';}catch(e){return 'net';}};
+const last=()=>{const l=lsGet(LAST);if(l&&l.id&&l.owner)me=l;return me;};
+return {last,who,signIn,forgot,signOut,get,stamp,live,me:()=>me,EVERY:8000,DEMO:false};
+})();
+
+</script>
+<script>
+// Generated from the program file. Do not edit by hand.
+const PROGRAM_VERSION="12w-2";
+const EX={
+"Barbell hip thrust": {
+"k": "M",
+"eq": "bar",
+"g": "T",
+"cue": "Pad on the bar, bench under your shoulder blades, chin tucked. Drive through your heels to a flat tabletop and squeeze for a second. You should feel it in your glutes, not your low back."
+},
+"Barbell glute bridge": {
+"k": "M",
+"eq": "bar",
+"g": "T",
+"cue": "Lie on the floor with the padded bar on your hip crease and heels close. Lift to a straight line from knee to shoulder and squeeze. Feel it in your glutes."
+},
+"DB hip thrust": {
+"k": "L",
+"eq": "d1",
+"g": "T",
+"cue": "Same as the hip thrust, with one dumbbell held across your hips. Squeeze for a second at the top. Feel it in your glutes."
+},
+"DB glute bridge": {
+"k": "L",
+"eq": "d1",
+"g": "T",
+"cue": "On the floor, one dumbbell on your hips, heels close. Lift, squeeze, lower slowly. Feel it in your glutes."
+},
+"B-stance barbell hip thrust": {
+"k": "L",
+"eq": "bar",
+"g": "T",
+"cue": "Thrust with one foot flat and the other just forward on its heel for balance. Most of the work is on the flat foot. Feel it in that side's glute."
+},
+"B-stance DB hip thrust": {
+"k": "L",
+"eq": "d1",
+"g": "T",
+"cue": "Thrust with one foot flat and the other forward on its heel. One dumbbell on the working hip. Feel it in that side's glute."
+},
+"Barbell hip thrust, 3-second pause": {
+"k": "L",
+"eq": "bar",
+"g": "T",
+"cue": "A lighter thrust with a slow three-count at the top of every rep, ribs down. Feel it in your glutes the whole time."
+},
+"DB hip thrust, 3-second pause": {
+"k": "L",
+"eq": "d1",
+"g": "T",
+"cue": "One dumbbell on your hips and a slow three-count at the top of every rep. Feel it in your glutes."
+},
+"DB hip thrust, feet on the step plate": {
+"k": "L",
+"eq": "d1",
+"g": "T",
+"cue": "Feet up on the step plate, dumbbell on your hips. The higher feet give a longer range. Feel it in your glutes and the backs of your thighs."
+},
+"Band hip thrust": {
+"k": "R",
+"eq": "band",
+"g": "T",
+"cue": "Band above your knees. Press your knees out as you lift and hold for a second. Feel it in the sides of your glutes."
+},
+"Feet-elevated DB glute bridge": {
+"k": "L",
+"eq": "d1",
+"g": "T",
+"cue": "On the floor with your feet up on the step plate and a dumbbell on your hips. Lift and squeeze. Feel it in your glutes."
+},
+"Frog pumps, DB on the hips": {
+"k": "L",
+"eq": "d1",
+"g": "T",
+"cue": "Soles of your feet together, knees wide, dumbbell on your hips. Short, quick lifts with a hard squeeze. Feel the burn in your glutes."
+},
+"Single-leg hip thrust off a couch": {
+"k": "R",
+"eq": "bw",
+"g": "T",
+"cue": "Shoulders on the couch, one foot down, the other knee up. Drive up through the heel. Feel it in the working glute."
+},
+"Band glute bridge": {
+"k": "R",
+"eq": "band",
+"g": "T",
+"cue": "Band above your knees, heels close. Lift, press your knees out, squeeze. Feel it in your glutes."
+},
+"Feet-elevated glute bridge": {
+"k": "R",
+"eq": "bw",
+"g": "T",
+"cue": "Feet on a stair or low box. Lift slowly and squeeze for two counts. Feel it in your glutes."
+},
+"Frog pumps": {
+"k": "R",
+"eq": "bw",
+"g": "GL",
+"cue": "Soles of your feet together, knees wide. Short, quick lifts with a hard squeeze. Feel the burn in your glutes."
+},
+"DB Romanian deadlift": {
+"k": "L",
+"eq": "db",
+"g": "H",
+"cue": "Soft knees, push your hips straight back, dumbbells close to your legs. Stop when the backs of your thighs pull, then squeeze your glutes to stand."
+},
+"Barbell Romanian deadlift": {
+"k": "L",
+"eq": "bar",
+"g": "H",
+"cue": "Soft knees, bar against your thighs, hips straight back with a flat back. Go to just below the knee, then squeeze your glutes to stand. Feel it in the backs of your thighs."
+},
+"Trap-bar Romanian deadlift": {
+"k": "L",
+"eq": "trap",
+"g": "H",
+"cue": "Stand inside the trap bar with soft knees. Push your hips back, keep your back flat, squeeze to stand. Feel it in your glutes and the backs of your thighs."
+},
+"B-stance DB RDL": {
+"k": "L",
+"eq": "db",
+"g": "H",
+"cue": "One foot flat, the other just behind on its toes. Hinge over the flat foot. Feel the stretch in that side's glute and thigh."
+},
+"Kettlebell RDL": {
+"k": "L",
+"eq": "kb",
+"g": "H",
+"cue": "Hold the kettlebell in both hands, soft knees, hips back. Stop when the backs of your thighs pull, then stand tall."
+},
+"Cable pull-through": {
+"k": "L",
+"eq": "cable",
+"g": "H",
+"cue": "Face away from the low pulley with the rope between your legs. Push your hips back, then squeeze to stand. Feel it in your glutes."
+},
+"DB RDL": {
+"k": "L",
+"eq": "db",
+"g": "H",
+"cue": "Soft knees, hips straight back, dumbbells close to your legs. Squeeze your glutes to stand. Feel it in the backs of your thighs."
+},
+"Kettlebell sumo deadlift": {
+"k": "L",
+"eq": "kb",
+"g": "H",
+"cue": "Wide stance, toes out, kettlebell between your feet. Chest up, push the floor away, squeeze at the top. Feel it in your glutes and inner thighs."
+},
+"DB sumo deadlift": {
+"k": "L",
+"eq": "d1",
+"g": "H",
+"cue": "Wide stance, toes out, one dumbbell held upright between your feet. Chest up, stand, squeeze. Feel it in your glutes."
+},
+"Back extension on the GHR, glute focus": {
+"k": "L",
+"eq": "d1",
+"g": "H",
+"cue": "Toes turned out, upper back a little rounded. Bend at the hips and lift with your glutes to a straight line, never past it. Hold a dumbbell at arm's length once it feels easy."
+},
+"Bodyweight good morning": {
+"k": "R",
+"eq": "bw",
+"g": "H",
+"cue": "Hands on your hips, soft knees, push your hips straight back until the backs of your thighs pull, then stand and squeeze."
+},
+"Band pull-through": {
+"k": "R",
+"eq": "band",
+"g": "H",
+"cue": "Band anchored low behind you and held between your legs. Hips back, then squeeze to stand. Feel it in your glutes."
+},
+"Light kettlebell swing": {
+"k": "L",
+"eq": "kb",
+"g": "H",
+"cue": "Hinge, then snap your hips so the kettlebell floats to chest height. Your arms only guide it. Feel it in your glutes."
+},
+"Band good morning": {
+"k": "R",
+"eq": "band",
+"g": "H",
+"cue": "Stand on the band with the other end across your shoulders. Hips back, then squeeze to stand. Feel it in the backs of your thighs."
+},
+"Backpack RDL": {
+"k": "L",
+"eq": "bp",
+"g": "H",
+"cue": "Hold a loaded backpack close to your legs. Soft knees, hips back, squeeze to stand."
+},
+"Single-leg RDL, bodyweight": {
+"k": "R",
+"eq": "bw",
+"g": "H",
+"cue": "Stand on one leg, touch a wall if you need to, and tip forward from the hip with a flat back. Feel it in the standing glute."
+},
+"DB walking lunge, long stride": {
+"k": "G",
+"eq": "db",
+"g": "K",
+"cue": "Take long steps and lean your chest slightly forward. Push through the whole front foot. Feel the stretch in your front glute."
+},
+"DB split squat, long stance": {
+"k": "G",
+"eq": "db",
+"g": "K",
+"cue": "Long stance, back heel up, chest slightly forward. Drop straight down and push through the front heel. Feel it in your front glute."
+},
+"DB reverse lunge, forward lean": {
+"k": "G",
+"eq": "db",
+"g": "K",
+"cue": "Long step back with your chest slightly forward. Push through the front heel to stand. Feel it in your front glute."
+},
+"DB curtsy lunge": {
+"k": "G",
+"eq": "db",
+"g": "K",
+"cue": "Step back and slightly behind the other foot, hips facing forward. Feel it in the side of the front glute."
+},
+"DB step-up onto the bench": {
+"k": "G",
+"eq": "db",
+"g": "K",
+"cue": "Whole foot on the bench, lean slightly forward, and lift with the top leg without pushing off the floor. Feel it in the top glute."
+},
+"Step-up onto the step plate": {
+"k": "G",
+"eq": "db",
+"g": "K",
+"cue": "Whole foot on the plate, lean slightly forward, lift with the top leg. Lower slowly. Feel it in the top glute."
+},
+"Bodyweight split squat": {
+"k": "R",
+"eq": "bw",
+"g": "K",
+"cue": "Long stance, chest slightly forward. Drop straight down, push through the front heel. Feel it in your front glute."
+},
+"Backpack walking lunge": {
+"k": "G",
+"eq": "bp",
+"g": "K",
+"cue": "Loaded backpack on, long steps, chest slightly forward. Feel the stretch in your front glute."
+},
+"Backpack split squat": {
+"k": "G",
+"eq": "bp",
+"g": "K",
+"cue": "Loaded backpack on, long stance. Drop straight down and push through the front heel."
+},
+"Step-up onto a stair or sturdy box, backpack on": {
+"k": "G",
+"eq": "bp",
+"g": "K",
+"cue": "Whole foot on the step, lean slightly forward, lift with the top leg. Use something that can't slide."
+},
+"Flying lunges (jumping, switch legs in the air)": {
+"k": "J",
+"eq": "bw",
+"g": "K",
+"cue": "Drop into a lunge, jump, switch legs in the air and land softly. Keep them small if you're getting tired."
+},
+"Quick reverse lunges, no jump": {
+"k": "R",
+"eq": "bw",
+"g": "K",
+"cue": "Quick steps back into a lunge, switching sides. One foot always stays down."
+},
+"Skater lunges, side to side": {
+"k": "J",
+"eq": "bw",
+"g": "K",
+"cue": "Leap softly side to side, landing on one leg with your hips back. Feel it in the outside of the landing glute."
+},
+"Slow side steps into a lunge": {
+"k": "R",
+"eq": "bw",
+"g": "K",
+"cue": "Take a wide step to the side, sit your hips back, push back to standing. One foot always stays down."
+},
+"Flying lunges with a double pulse": {
+"k": "J",
+"eq": "bw",
+"g": "K",
+"cue": "Two small pulses at the bottom of the lunge, then jump and switch legs. Land softly."
+},
+"Double-pulse reverse lunges, no jump": {
+"k": "R",
+"eq": "bw",
+"g": "K",
+"cue": "Step back into a lunge, pulse twice, stand and switch."
+},
+"Bodyweight curtsy lunge": {
+"k": "R",
+"eq": "bw",
+"g": "K",
+"cue": "Step back and slightly behind the other foot, hips facing forward. Feel it in the side of the front glute."
+},
+"Slider leg curl": {
+"k": "R",
+"eq": "bw",
+"g": "HC",
+"cue": "Lie on your back with your heels on the sliders and hips up. Slide out slowly, pull back in. Feel it in the backs of your thighs."
+},
+"Slider curl, lowering only": {
+"k": "R",
+"eq": "bw",
+"g": "HC",
+"cue": "Hips up, slide your heels out as slowly as you can, then drop your hips and reset."
+},
+"Band leg curl": {
+"k": "R",
+"eq": "band",
+"g": "HC",
+"cue": "Lie face down with the band around one ankle or both and pull your heels toward your seat. Lower slowly."
+},
+"Glute-ham raise, hands assist": {
+"k": "R",
+"eq": "bw",
+"g": "HC",
+"cue": "Lower slowly from the kneeling position and push off with your hands as much as you need. Feel it in the backs of your thighs."
+},
+"Glute bridge walkout": {
+"k": "R",
+"eq": "bw",
+"g": "HC",
+"cue": "Hold a bridge and walk your heels out in small steps, then back in, hips up the whole time."
+},
+"Seated DB overhead press": {
+"k": "L",
+"eq": "db",
+"g": "PR",
+"cue": "Back on the bench, dumbbells at your ears. Press up and slightly in with your ribs down. Feel it in your shoulders."
+},
+"Standing DB press": {
+"k": "L",
+"eq": "db",
+"g": "PR",
+"cue": "Stand tall with your glutes tight and ribs down, press overhead without leaning back. Feel it in your shoulders."
+},
+"Arnold press": {
+"k": "L",
+"eq": "db",
+"g": "PR",
+"cue": "Start with your palms facing you at your chin and turn them out as you press. Lower slowly."
+},
+"Half-kneeling landmine press": {
+"k": "L",
+"eq": "lm",
+"g": "PR",
+"cue": "One knee down, bar in the hand on that same side. Press up and forward with your ribs down. Feel it in the front of your shoulder."
+},
+"Standing landmine press": {
+"k": "L",
+"eq": "lm",
+"g": "PR",
+"cue": "Stand with a slight lean forward and press the end of the bar up and away. Ribs down."
+},
+"Band overhead press": {
+"k": "R",
+"eq": "band",
+"g": "PR",
+"cue": "Stand on the band and press overhead with your ribs down. Feel it in your shoulders."
+},
+"Single-arm DB row": {
+"k": "L",
+"eq": "d1",
+"g": "PL",
+"cue": "One hand on the bench, pull the dumbbell to your hip with your elbow close. Pause for a second. Feel it in the side of your back."
+},
+"Kettlebell row": {
+"k": "L",
+"eq": "kb",
+"g": "PL",
+"cue": "One hand on the bench, pull the kettlebell to your hip, elbow close. Pause for a second."
+},
+"Low row, neutral handle": {
+"k": "L",
+"eq": "cable",
+"g": "PL",
+"cue": "Sit tall, pull the handle to your belly, squeeze your shoulder blades. Let the weight return slowly."
+},
+"Neutral-grip pulldown": {
+"k": "L",
+"eq": "cable",
+"g": "PL",
+"cue": "Chest up, pull to your collarbone with your elbows down. Stop just short of a full stretch at the top."
+},
+"Underhand pulldown": {
+"k": "L",
+"eq": "cable",
+"g": "PL",
+"cue": "Palms facing you, pull to your collarbone, elbows by your ribs. Stop just short of a full stretch at the top."
+},
+"Wide-grip pulldown": {
+"k": "L",
+"eq": "cable",
+"g": "PL",
+"cue": "Hands wide, chest up, pull to your collarbone. Stop just short of a full stretch at the top."
+},
+"Band-assisted chin-up": {
+"k": "R",
+"eq": "band",
+"g": "PL",
+"cue": "Palms facing you, band under your knees. Pull your elbows to your ribs. Stop just short of a full hang."
+},
+"Band pulldown": {
+"k": "R",
+"eq": "band",
+"g": "PL",
+"cue": "Band over the rack bar, chest up, pull your elbows to your ribs. Stop just short of a full stretch."
+},
+"Band row": {
+"k": "R",
+"eq": "band",
+"g": "PL",
+"cue": "Band around a post, sit or stand tall, pull your elbows back and squeeze."
+},
+"Band row, 2-second squeeze": {
+"k": "R",
+"eq": "band",
+"g": "PL",
+"cue": "Pull your elbows back and hold for two counts. Shoulders stay away from your ears."
+},
+"Backpack row": {
+"k": "L",
+"eq": "bp",
+"g": "PL",
+"cue": "One hand on a chair, pull the backpack to your hip. Pause for a second."
+},
+"DB floor press": {
+"k": "C",
+"eq": "db",
+"g": "CH",
+"cue": "Lie on the floor and press the dumbbells up. Stop when your upper arms touch the floor. Light, and stop with about 3 left."
+},
+"DB floor press, light": {
+"k": "C",
+"eq": "db",
+"g": "CH",
+"cue": "Lie on the floor and press light dumbbells. Stop when your upper arms touch the floor."
+},
+"Incline push-up, hands on the bench": {
+"k": "C",
+"eq": "bw",
+"g": "CH",
+"cue": "Hands on the bench, body straight. Stop with your elbows level with your body. Leave about 3 in the tank."
+},
+"Push-up, hands on a rack bar": {
+"k": "C",
+"eq": "bw",
+"g": "CH",
+"cue": "Hands on a bar set at hip height or higher. Body straight, stop with your elbows level with your body."
+},
+"Push-up, hands on a counter": {
+"k": "C",
+"eq": "bw",
+"g": "CH",
+"cue": "Hands on a sturdy counter, body straight. Stop with your elbows level with your body."
+},
+"Push-up against a wall": {
+"k": "C",
+"eq": "bw",
+"g": "CH",
+"cue": "Hands on the wall, body straight, easy pace."
+},
+"DB lateral raise": {
+"k": "S",
+"eq": "db",
+"g": "D",
+"cue": "Lead with your elbows and stop at shoulder height. Lower for two counts. Feel it in the sides of your shoulders."
+},
+"DB lateral raise, one arm": {
+"k": "S",
+"eq": "d1",
+"g": "D",
+"cue": "Hold the rack with the other hand and lead with your elbow. Stop at shoulder height."
+},
+"Seated DB lateral raise": {
+"k": "S",
+"eq": "db",
+"g": "D",
+"cue": "Sit tall so you can't swing. Lead with your elbows and stop at shoulder height."
+},
+"Bent-arm lateral raise": {
+"k": "S",
+"eq": "db",
+"g": "D",
+"cue": "Elbows bent like an L. Lift your elbows to shoulder height and lower slowly."
+},
+"Lateral raise, pause at the top": {
+"k": "S",
+"eq": "db",
+"g": "D",
+"cue": "Lift to shoulder height, hold for one count, lower slowly. Lighter than you think."
+},
+"Thumbs-up side raise": {
+"k": "S",
+"eq": "db",
+"g": "D",
+"cue": "Thumbs up, arms slightly in front of you. Lift to shoulder height, lower slowly. Easy on the shoulders."
+},
+"Cable lateral raise": {
+"k": "S",
+"eq": "cable",
+"g": "D",
+"cue": "Stand side-on to the low pulley and lift your outside arm to shoulder height. Lower slowly."
+},
+"Band lateral raise": {
+"k": "R",
+"eq": "band",
+"g": "D",
+"cue": "Stand on the band and lift your arms to shoulder height, leading with your elbows."
+},
+"Seated band lateral raise": {
+"k": "R",
+"eq": "band",
+"g": "D",
+"cue": "Sit on the band or anchor it under your feet. Lift to shoulder height, lower slowly."
+},
+"Light side raises, bands or cans": {
+"k": "R",
+"eq": "bw",
+"g": "D",
+"cue": "Lift light cans or a band to shoulder height. Lower slowly."
+},
+"Light side raises": {
+"k": "R",
+"eq": "bw",
+"g": "D",
+"cue": "Lift light cans or a band to shoulder height. Lower slowly."
+},
+"Band face pull": {
+"k": "R",
+"eq": "band",
+"g": "RD",
+"cue": "Band at face height. Pull to your forehead with your elbows high and hands apart. Feel it behind your shoulders."
+},
+"Face pull, rope": {
+"k": "S",
+"eq": "cable",
+"g": "RD",
+"cue": "Rope at face height. Pull to your forehead, elbows high, hands apart. Feel it behind your shoulders."
+},
+"Band pull-apart": {
+"k": "R",
+"eq": "band",
+"g": "RD",
+"cue": "Arms straight out, pull the band apart to your chest. Feel it behind your shoulders."
+},
+"Standing DB rear-delt raise": {
+"k": "S",
+"eq": "db",
+"g": "RD",
+"cue": "Hinge forward with a flat back and lift the dumbbells out to the sides. Feel it behind your shoulders."
+},
+"Single-arm cable rear-delt pull": {
+"k": "S",
+"eq": "cable",
+"g": "RD",
+"cue": "Arm across your body, pull the handle out and back at shoulder height. Feel it behind your shoulder."
+},
+"Dead bug, full exhale": {
+"k": "R",
+"eq": "bw",
+"g": "C",
+"cue": "On your back, low back heavy on the floor. Lower the opposite arm and leg as you breathe all the way out."
+},
+"Dead bug with a band pull": {
+"k": "R",
+"eq": "band",
+"g": "C",
+"cue": "Hold a band tight over your chest while your legs do the dead bug. Low back stays heavy on the floor."
+},
+"Dead bug, arms still": {
+"k": "R",
+"eq": "bw",
+"g": "C",
+"cue": "Arms up and still, lower one heel at a time. Low back stays heavy on the floor."
+},
+"Heel taps": {
+"k": "R",
+"eq": "bw",
+"g": "C",
+"cue": "On your back, knees up, tap one heel down at a time. Low back stays heavy on the floor."
+},
+"Pallof press": {
+"k": "R",
+"eq": "band",
+"g": "C",
+"cue": "Stand side-on to the band or low pulley and press your hands straight out. Don't let it turn you."
+},
+"Half-kneeling band chop": {
+"k": "R",
+"eq": "band",
+"g": "C",
+"cue": "One knee down, pull the band across your body with straight arms. Hips stay still."
+},
+"Reverse crunch": {
+"k": "R",
+"eq": "bw",
+"g": "C",
+"cue": "On your back, curl your hips off the floor and lower them slowly. No swinging."
+},
+"Bird dog, slow": {
+"k": "R",
+"eq": "bw",
+"g": "C",
+"cue": "On hands and knees, reach the opposite arm and leg long, pause, switch. Hips stay level."
+},
+"Bird dog": {
+"k": "R",
+"eq": "bw",
+"g": "C",
+"cue": "On hands and knees, reach the opposite arm and leg long, pause, switch. Hips stay level."
+},
+"Leg lowers, one leg at a time": {
+"k": "R",
+"eq": "bw",
+"g": "C",
+"cue": "On your back, legs up, lower one leg as far as your low back stays down."
+},
+"Front plank with a reach": {
+"k": "R",
+"eq": "bw",
+"g": "C",
+"cue": "Hold a plank and reach one hand forward at a time. Hips stay still."
+},
+"Bear hover with shoulder taps": {
+"k": "R",
+"eq": "bw",
+"g": "C",
+"cue": "Hands and toes down, knees an inch off the floor. Tap the opposite shoulder without rocking."
+},
+"Side plank": {
+"k": "H",
+"eq": "bw",
+"g": "C",
+"cue": "Elbow under your shoulder, body in a straight line, hips high. Breathe the whole time."
+},
+"Side plank with a leg lift": {
+"k": "H",
+"eq": "bw",
+"g": "C",
+"cue": "Side plank, then lift and hold the top leg. Bend the bottom knee if you need to."
+},
+"Side plank from the knees": {
+"k": "H",
+"eq": "bw",
+"g": "C",
+"cue": "Elbow under your shoulder, knees bent, hips high. Breathe the whole time."
+},
+"Hollow-body hold": {
+"k": "H",
+"eq": "bw",
+"g": "C",
+"cue": "On your back, low back pressed down, shoulders and legs a little off the floor. Bend your knees to make it easier."
+},
+"Plank from the knees": {
+"k": "H",
+"eq": "bw",
+"g": "C",
+"cue": "Elbows under your shoulders, knees down, body straight. Breathe the whole time."
+},
+"Hip abduction machine, leaning forward": {
+"k": "L",
+"eq": "pin",
+"g": "L",
+"cue": "Lean forward with your hands on the pads and push your knees wide. Pause at the widest point. Feel it in the upper sides of your glutes."
+},
+"Side-lying clam": {
+"k": "R",
+"eq": "bw",
+"g": "L",
+"cue": "On your side, knees bent, feet together. Open the top knee without rolling back. Feel it in the side of your glute."
+},
+"Band lateral walk": {
+"k": "R",
+"eq": "band",
+"g": "L",
+"cue": "Band above your knees, hips back. Small steps to the side, never letting your feet touch."
+},
+"Side-lying hip raise": {
+"k": "R",
+"eq": "bw",
+"g": "L",
+"cue": "On your side with your elbow down, lift your hips and open the top knee together. Feel it in the side of your glute."
+},
+"Band seated abduction, 3 positions": {
+"k": "R",
+"eq": "band",
+"g": "L",
+"cue": "Band above your knees. Push wide sitting back, then sitting tall, then leaning forward."
+},
+"Band seated abduction, leaning forward": {
+"k": "R",
+"eq": "band",
+"g": "L",
+"cue": "Band above your knees, lean forward, push your knees wide with a pause."
+},
+"Band monster walk": {
+"k": "R",
+"eq": "band",
+"g": "L",
+"cue": "Band above your knees, hips back. Walk forward and back on a diagonal."
+},
+"Standing band abduction": {
+"k": "R",
+"eq": "band",
+"g": "L",
+"cue": "Hold the rack, band around your ankles, lift one leg out to the side. Stay tall."
+},
+"Hammer curl": {
+"k": "S",
+"eq": "db",
+"g": "BI",
+"cue": "Thumbs up, elbows by your sides, no swinging. Lower slowly."
+},
+"EZ-bar curl": {
+"k": "S",
+"eq": "ez",
+"g": "BI",
+"cue": "Elbows by your sides, no swinging. Lower slowly."
+},
+"Alternating DB curl": {
+"k": "S",
+"eq": "db",
+"g": "BI",
+"cue": "One arm at a time, turn your palm up as you lift."
+},
+"Zottman curl (palms down on the way back)": {
+"k": "S",
+"eq": "db",
+"g": "BI",
+"cue": "Curl palms up, turn your palms down at the top, lower slowly."
+},
+"Band curl": {
+"k": "R",
+"eq": "band",
+"g": "BI",
+"cue": "Stand on the band, elbows by your sides, curl and lower slowly."
+},
+"Backpack curl": {
+"k": "S",
+"eq": "bp",
+"g": "BI",
+"cue": "Hold the top handle with both hands and curl. Elbows by your sides."
+},
+"Band pushdown": {
+"k": "R",
+"eq": "band",
+"g": "TR",
+"cue": "Band over the rack bar, elbows by your ribs. Press down until your arms are straight."
+},
+"Rope pushdown": {
+"k": "S",
+"eq": "cable",
+"g": "TR",
+"cue": "Elbows by your ribs, press down and pull the rope apart at the bottom."
+},
+"Reverse-grip pushdown": {
+"k": "S",
+"eq": "cable",
+"g": "TR",
+"cue": "Palms up, elbows by your ribs, press down until your arms are straight."
+},
+"DB kickback": {
+"k": "S",
+"eq": "db",
+"g": "TR",
+"cue": "Hinge forward, upper arms still, straighten your elbows and squeeze."
+},
+"Overhead band triceps press": {
+"k": "R",
+"eq": "band",
+"g": "TR",
+"cue": "Band behind you, elbows by your ears, straighten your arms."
+},
+"Standing band kickback": {
+"k": "R",
+"eq": "band",
+"g": "GL",
+"cue": "Hold the rack and kick one leg straight back. Squeeze without arching your back."
+},
+"Hands-and-knees band kickback": {
+"k": "R",
+"eq": "band",
+"g": "GL",
+"cue": "On hands and knees, push one heel back and up. Hips stay level."
+},
+"Single-leg glute bridge, bodyweight": {
+"k": "R",
+"eq": "bw",
+"g": "GL",
+"cue": "One foot down, the other knee up. Lift and squeeze."
+},
+"Toe taps on the step plate, fast": {
+"k": "X",
+"eq": "bw",
+"g": "CD",
+"cue": "Quick, light toe taps on the plate, switching feet. One foot is always down."
+},
+"Shadow boxing": {
+"k": "X",
+"eq": "bw",
+"g": "CD",
+"cue": "Light feet, quick punches, hands back to your chin."
+},
+"Step-overs on the step plate": {
+"k": "X",
+"eq": "bw",
+"g": "CD",
+"cue": "Step up and over the plate, side to side, at a quick pace."
+},
+"Low-impact jacks, stepping out": {
+"k": "X",
+"eq": "bw",
+"g": "CD",
+"cue": "Step out to one side at a time with your arms overhead. No jump."
+},
+"Mountain climbers, hands on the bench": {
+"k": "X",
+"eq": "bw",
+"g": "CD",
+"cue": "Hands on the bench, body straight, drive your knees in one at a time."
+},
+"Band punches, fast": {
+"k": "X",
+"eq": "band",
+"g": "CD",
+"cue": "Band around your back, quick straight punches. Easy on the shoulders."
+},
+"Walk-out to plank": {
+"k": "X",
+"eq": "bw",
+"g": "CD",
+"cue": "Hinge down, walk your hands out to a plank, walk them back, stand tall."
+},
+"Jump-rope steps, no rope": {
+"k": "J",
+"eq": "bw",
+"g": "CD",
+"cue": "Small, quick hops as if you had a rope. Stay on the balls of your feet."
+},
+"Low-impact skater steps": {
+"k": "X",
+"eq": "bw",
+"g": "CD",
+"cue": "Step side to side with your hips back, touching the back foot down. No jump."
+},
+"March in place, knees high": {
+"k": "X",
+"eq": "bw",
+"g": "CD",
+"cue": "Tall posture, knees high, pump your arms."
+},
+"Skip it": {
+"k": "X",
+"eq": "bw",
+"g": "PR",
+"cue": "Leave this one out today."
+}
+};
+const W={"L1": {"title": "Lower 1: thrust day", "wk": "A", "lifts": [{"id": "A1", "g": "T", "build": 1, "ex": "Barbell hip thrust", "s": 3, "rest": 0, "sw": ["DB hip thrust"], "wave": 1, "lo": 8, "hi": 12}, {"id": "A2", "g": "C", "build": 0, "ex": "Dead bug, full exhale", "s": 3, "rest": 75, "sw": ["Heel taps"], "lo": 8, "hi": 8, "side": "side"}, {"id": "B1", "g": "H", "build": 0, "ex": "DB Romanian deadlift", "s": 3, "rest": 0, "sw": ["Kettlebell RDL", "Cable pull-through"], "lo": 8, "hi": 10}, {"id": "B2", "g": "C", "build": 0, "ex": "Side plank", "s": 3, "rest": 45, "sw": ["Side plank from the knees"], "lo": 20, "hi": 30, "u": "s", "side": "side"}, {"id": "C1", "g": "K", "build": 0, "ex": "DB reverse lunge, forward lean", "s": 2, "rest": 0, "sw": ["DB split squat, long stance"], "lo": 10, "hi": 12, "side": "leg"}, {"id": "C2", "g": "HC", "build": 0, "ex": "Slider leg curl", "s": 2, "rest": 45, "sw": ["Band leg curl"], "lo": 10, "hi": 15}], "circ": [{"g": "L", "ex": "Hip abduction machine, leaning forward", "sw": ["Side-lying clam"]}, {"g": "K", "ex": "Flying lunges (jumping, switch legs in the air)", "sw": ["Quick reverse lunges, no jump"]}, {"g": "D", "ex": "Band lateral raise", "sw": ["Cable lateral raise"]}, {"g": "CD", "ex": "Toe taps on the step plate, fast", "sw": ["March in place, knees high"]}], "stretch": ["Low lunge", "Pigeon, or figure four on the back", "Seated forward fold", "Lying twist, knees together"]}, "U1": {"title": "Upper 1: overhead press and row", "wk": "A", "lifts": [{"id": "A1", "g": "PR", "build": 0, "ex": "Seated DB overhead press", "s": 3, "rest": 0, "sw": ["Band overhead press"], "lo": 8, "hi": 10}, {"id": "A2", "g": "PL", "build": 0, "ex": "Single-arm DB row", "s": 3, "rest": 60, "sw": ["Band row"], "lo": 8, "hi": 10, "side": "side"}, {"id": "B1", "g": "CH", "build": 0, "ex": "DB floor press", "s": 3, "rest": 0, "sw": ["Push-up, hands on a rack bar"], "lo": 12, "hi": 15}, {"id": "B2", "g": "D", "build": 0, "ex": "DB lateral raise", "s": 3, "rest": 45, "sw": ["Cable lateral raise"], "lo": 12, "hi": 15}, {"id": "C1", "g": "RD", "build": 0, "ex": "Band pull-apart", "s": 2, "rest": 0, "sw": ["Band face pull"], "lo": 15, "hi": 20}, {"id": "C2", "g": "C", "build": 0, "ex": "Heel taps", "s": 2, "rest": 30, "sw": ["Bird dog"], "lo": 10, "hi": 10, "side": "side"}], "circ": [{"g": "BI", "ex": "Hammer curl", "sw": ["Band curl"]}, {"g": "GL", "ex": "Standing band kickback", "sw": ["Band glute bridge"]}, {"g": "TR", "ex": "Band pushdown", "sw": ["Overhead band triceps press"]}, {"g": "CD", "ex": "Shadow boxing", "sw": ["March in place, knees high"]}], "stretch": ["Thread the needle", "Cat-cow", "Eagle arms", "Seated side bend"]}, "L2": {"title": "Lower 2: hinge day", "wk": "A", "lifts": [{"id": "A1", "g": "H", "build": 1, "ex": "Barbell Romanian deadlift", "s": 3, "rest": 0, "sw": ["DB RDL", "Cable pull-through"], "lo": 12, "hi": 15}, {"id": "A2", "g": "C", "build": 0, "ex": "Pallof press", "s": 3, "rest": 50, "sw": ["Bird dog"], "lo": 10, "hi": 10, "side": "side"}, {"id": "B1", "g": "T", "build": 0, "ex": "B-stance barbell hip thrust", "s": 3, "rest": 0, "sw": ["B-stance DB hip thrust"], "lo": 8, "hi": 12, "side": "leg"}, {"id": "B2", "g": "HC", "build": 0, "ex": "Glute-ham raise, hands assist", "s": 3, "rest": 45, "sw": ["Slider curl, lowering only"], "lo": 5, "hi": 8}, {"id": "C1", "g": "K", "build": 0, "ex": "DB curtsy lunge", "s": 2, "rest": 0, "sw": ["Bodyweight split squat"], "lo": 10, "hi": 12, "side": "leg"}, {"id": "C2", "g": "C", "build": 0, "ex": "Reverse crunch", "s": 2, "rest": 45, "sw": ["Heel taps"], "lo": 10, "hi": 15}], "circ": [{"g": "L", "ex": "Band lateral walk", "sw": ["Side-lying clam"]}, {"g": "K", "ex": "Skater lunges, side to side", "sw": ["Slow side steps into a lunge"]}, {"g": "GL", "ex": "Frog pumps", "sw": ["Band glute bridge"]}, {"g": "CD", "ex": "Step-overs on the step plate", "sw": ["March in place, knees high"]}], "stretch": ["Half split", "Wide-leg forward fold", "Figure four on the back", "Child’s pose, arms by the sides"]}, "U2": {"title": "Upper 2: chin-up and shoulders", "wk": "A", "lifts": [{"id": "A1", "g": "PL", "build": 0, "ex": "Band-assisted chin-up", "s": 3, "rest": 0, "sw": ["Wide-grip pulldown"], "lo": 6, "hi": 10}, {"id": "A2", "g": "PR", "build": 0, "ex": "Half-kneeling landmine press", "s": 3, "rest": 60, "sw": ["Band overhead press"], "lo": 10, "hi": 12, "side": "side"}, {"id": "B1", "g": "RD", "build": 0, "ex": "Face pull, rope", "s": 3, "rest": 0, "sw": ["Band face pull"], "lo": 12, "hi": 15}, {"id": "B2", "g": "D", "build": 0, "ex": "Seated DB lateral raise", "s": 3, "rest": 45, "sw": ["Cable lateral raise"], "lo": 12, "hi": 15}, {"id": "C1", "g": "PL", "build": 0, "ex": "Band row, 2-second squeeze", "s": 2, "rest": 0, "sw": ["Band pulldown"], "lo": 12, "hi": 15}, {"id": "C2", "g": "C", "build": 0, "ex": "Hollow-body hold", "s": 2, "rest": 30, "sw": ["Dead bug, arms still"], "lo": 20, "hi": 40, "u": "s"}], "circ": [{"g": "BI", "ex": "EZ-bar curl", "sw": ["Band curl"]}, {"g": "GL", "ex": "Hands-and-knees band kickback", "sw": ["Band glute bridge"]}, {"g": "TR", "ex": "DB kickback", "sw": ["Overhead band triceps press"]}, {"g": "CD", "ex": "Low-impact jacks, stepping out", "sw": ["March in place, knees high"]}], "stretch": ["Thread the needle", "Cat-cow", "Eagle arms", "Seated side bend"]}, "L3": {"title": "Lower 3: lunge day", "wk": "B", "lifts": [{"id": "A1", "g": "K", "build": 1, "ex": "DB walking lunge, long stride", "s": 3, "rest": 0, "sw": ["DB split squat, long stance"], "lo": 10, "hi": 12, "side": "leg"}, {"id": "A2", "g": "C", "build": 0, "ex": "Bird dog, slow", "s": 3, "rest": 60, "sw": ["Heel taps"], "lo": 8, "hi": 8, "side": "side"}, {"id": "B1", "g": "T", "build": 0, "ex": "Barbell hip thrust, 3-second pause", "s": 3, "rest": 0, "sw": ["DB hip thrust, 3-second pause"], "lo": 8, "hi": 10}, {"id": "B2", "g": "HC", "build": 0, "ex": "Glute bridge walkout", "s": 3, "rest": 45, "sw": ["Band leg curl"], "lo": 6, "hi": 8}, {"id": "C1", "g": "H", "build": 0, "ex": "Kettlebell sumo deadlift", "s": 2, "rest": 0, "sw": ["DB sumo deadlift"], "lo": 10, "hi": 12}, {"id": "C2", "g": "C", "build": 0, "ex": "Half-kneeling band chop", "s": 2, "rest": 45, "sw": ["Side plank from the knees"], "lo": 10, "hi": 10, "side": "side"}], "circ": [{"g": "L", "ex": "Side-lying hip raise", "sw": ["Side-lying clam"]}, {"g": "H", "ex": "Band pull-through", "sw": ["Bodyweight good morning"]}, {"g": "D", "ex": "Seated band lateral raise", "sw": ["Cable lateral raise"]}, {"g": "CD", "ex": "Mountain climbers, hands on the bench", "sw": ["March in place, knees high"]}], "stretch": ["Low lunge, holding the back foot if it feels good", "Half split", "Pigeon, or figure four on the back", "Garland squat, or lying knees to chest"]}, "U3": {"title": "Upper 3: standing press and low row", "wk": "B", "lifts": [{"id": "A1", "g": "PR", "build": 0, "ex": "Standing DB press", "s": 3, "rest": 0, "sw": ["Standing landmine press"], "lo": 8, "hi": 10}, {"id": "A2", "g": "PL", "build": 0, "ex": "Low row, neutral handle", "s": 3, "rest": 60, "sw": ["Band row"], "lo": 10, "hi": 12}, {"id": "B1", "g": "CH", "build": 0, "ex": "Incline push-up, hands on the bench", "s": 3, "rest": 0, "sw": ["DB floor press, light"], "lo": 8, "hi": 15}, {"id": "B2", "g": "D", "build": 0, "ex": "Bent-arm lateral raise", "s": 3, "rest": 45, "sw": ["Cable lateral raise"], "lo": 12, "hi": 15}, {"id": "C1", "g": "RD", "build": 0, "ex": "Standing DB rear-delt raise", "s": 2, "rest": 0, "sw": ["Band face pull"], "lo": 12, "hi": 15}, {"id": "C2", "g": "C", "build": 0, "ex": "Front plank with a reach", "s": 2, "rest": 30, "sw": ["Plank from the knees"], "lo": 6, "hi": 8, "side": "side"}], "circ": [{"g": "BI", "ex": "Alternating DB curl", "sw": ["Band curl"]}, {"g": "GL", "ex": "Band glute bridge", "sw": ["Frog pumps"]}, {"g": "TR", "ex": "Rope pushdown", "sw": ["Overhead band triceps press"]}, {"g": "CD", "ex": "Band punches, fast", "sw": ["March in place, knees high"]}], "stretch": ["Thread the needle", "Cat-cow", "Eagle arms", "Seated side bend"]}, "L4": {"title": "Lower 4: bridge day", "wk": "B", "lifts": [{"id": "A1", "g": "T", "build": 1, "ex": "Barbell glute bridge", "s": 3, "rest": 0, "sw": ["DB glute bridge"], "wave": 1, "lo": 8, "hi": 12}, {"id": "A2", "g": "C", "build": 0, "ex": "Dead bug with a band pull", "s": 3, "rest": 75, "sw": ["Heel taps"], "lo": 8, "hi": 8, "side": "side"}, {"id": "B1", "g": "H", "build": 0, "ex": "Trap-bar Romanian deadlift", "s": 3, "rest": 0, "sw": ["DB sumo deadlift"], "lo": 12, "hi": 15}, {"id": "B2", "g": "C", "build": 0, "ex": "Side plank with a leg lift", "s": 3, "rest": 45, "sw": ["Side plank from the knees"], "lo": 15, "hi": 30, "u": "s", "side": "side"}, {"id": "C1", "g": "K", "build": 0, "ex": "DB step-up onto the bench", "s": 2, "rest": 0, "sw": ["Step-up onto the step plate"], "lo": 8, "hi": 10, "side": "leg"}, {"id": "C2", "g": "HC", "build": 0, "ex": "Band leg curl", "s": 2, "rest": 45, "sw": ["Slider curl, lowering only"], "lo": 12, "hi": 15}], "circ": [{"g": "L", "ex": "Band seated abduction, 3 positions", "sw": ["Side-lying clam"]}, {"g": "K", "ex": "Flying lunges with a double pulse", "sw": ["Double-pulse reverse lunges, no jump"]}, {"g": "D", "ex": "Lateral raise, pause at the top", "sw": ["Cable lateral raise"]}, {"g": "CD", "ex": "Walk-out to plank", "sw": ["March in place, knees high"]}], "stretch": ["Low lunge", "Pigeon, or figure four on the back", "Seated forward fold", "Lying twist, knees together"]}, "U4": {"title": "Upper 4: pulldown and Arnold press", "wk": "B", "lifts": [{"id": "A1", "g": "PL", "build": 0, "ex": "Underhand pulldown", "s": 3, "rest": 0, "sw": ["Band pulldown"], "lo": 8, "hi": 10}, {"id": "A2", "g": "PR", "build": 0, "ex": "Arnold press", "s": 3, "rest": 60, "sw": ["Standing landmine press"], "lo": 8, "hi": 10}, {"id": "B1", "g": "PL", "build": 0, "ex": "Kettlebell row", "s": 3, "rest": 0, "sw": ["Band row"], "lo": 10, "hi": 12, "side": "side"}, {"id": "B2", "g": "D", "build": 0, "ex": "Thumbs-up side raise", "s": 3, "rest": 45, "sw": ["Cable lateral raise"], "lo": 12, "hi": 15}, {"id": "C1", "g": "RD", "build": 0, "ex": "Single-arm cable rear-delt pull", "s": 2, "rest": 0, "sw": ["Band face pull"], "lo": 12, "hi": 15, "side": "side"}, {"id": "C2", "g": "C", "build": 0, "ex": "Leg lowers, one leg at a time", "s": 2, "rest": 30, "sw": ["Heel taps"], "lo": 8, "hi": 8, "side": "side"}], "circ": [{"g": "BI", "ex": "Zottman curl (palms down on the way back)", "sw": ["Band curl"]}, {"g": "GL", "ex": "Single-leg glute bridge, bodyweight", "sw": ["Frog pumps"]}, {"g": "TR", "ex": "Reverse-grip pushdown", "sw": ["Overhead band triceps press"]}, {"g": "CD", "ex": "Jump-rope steps, no rope", "sw": ["March in place, knees high"]}], "stretch": ["Thread the needle", "Cat-cow", "Eagle arms", "Seated side bend"]}, "F1": {"title": "Full 1: thrust day, push", "wk": "A", "lifts": [{"id": "A1", "g": "T", "build": 1, "ex": "Barbell hip thrust", "s": 3, "rest": 0, "sw": ["DB hip thrust"], "wave": 1, "lo": 8, "hi": 12}, {"id": "A2", "g": "RD", "build": 0, "ex": "Band face pull", "s": 3, "rest": 75, "sw": ["Band pull-apart"], "lo": 12, "hi": 15}, {"id": "B1", "g": "H", "build": 0, "ex": "Back extension on the GHR, glute focus", "s": 2, "rest": 0, "sw": ["Kettlebell RDL"], "lo": 12, "hi": 15}, {"id": "B2", "g": "PR", "build": 0, "ex": "Seated DB overhead press", "s": 3, "rest": 60, "sw": ["Band overhead press"], "lo": 8, "hi": 10}, {"id": "C1", "g": "D", "build": 0, "ex": "Cable lateral raise", "s": 2, "rest": 0, "sw": ["DB lateral raise"], "lo": 12, "hi": 15, "side": "side"}, {"id": "C2", "g": "C", "build": 0, "ex": "Dead bug, full exhale", "s": 2, "rest": 45, "sw": ["Heel taps"], "lo": 8, "hi": 8, "side": "side"}], "circ": [{"g": "L", "ex": "Hip abduction machine, leaning forward", "sw": ["Side-lying clam"]}, {"g": "K", "ex": "Flying lunges (jumping, switch legs in the air)", "sw": ["Quick reverse lunges, no jump"]}, {"g": "TR", "ex": "Band pushdown", "sw": ["Overhead band triceps press"]}, {"g": "CD", "ex": "Toe taps on the step plate, fast", "sw": ["March in place, knees high"]}], "stretch": ["Low lunge", "Pigeon, or figure four on the back", "Seated forward fold", "Lying twist, knees together"]}, "F2": {"title": "Full 2: hinge day, pull", "wk": "A", "lifts": [{"id": "A1", "g": "H", "build": 1, "ex": "Barbell Romanian deadlift", "s": 3, "rest": 0, "sw": ["DB RDL", "Cable pull-through"], "lo": 12, "hi": 15}, {"id": "A2", "g": "D", "build": 0, "ex": "Band lateral raise", "s": 3, "rest": 50, "sw": ["Cable lateral raise"], "lo": 12, "hi": 15}, {"id": "B1", "g": "T", "build": 0, "ex": "B-stance barbell hip thrust", "s": 2, "rest": 0, "sw": ["B-stance DB hip thrust"], "lo": 8, "hi": 12, "side": "leg"}, {"id": "B2", "g": "PL", "build": 0, "ex": "Neutral-grip pulldown", "s": 3, "rest": 60, "sw": ["Band pulldown"], "lo": 8, "hi": 12}, {"id": "C1", "g": "PL", "build": 0, "ex": "Single-arm DB row", "s": 2, "rest": 0, "sw": ["Band row"], "lo": 8, "hi": 10, "side": "side"}, {"id": "C2", "g": "C", "build": 0, "ex": "Pallof press", "s": 2, "rest": 45, "sw": ["Side plank from the knees"], "lo": 10, "hi": 10, "side": "side"}], "circ": [{"g": "L", "ex": "Band lateral walk", "sw": ["Side-lying clam"]}, {"g": "K", "ex": "Bodyweight curtsy lunge", "sw": ["Bodyweight split squat"]}, {"g": "BI", "ex": "Hammer curl", "sw": ["Band curl"]}, {"g": "CD", "ex": "Shadow boxing", "sw": ["March in place, knees high"]}], "stretch": ["Half split", "Wide-leg forward fold", "Figure four on the back", "Child’s pose, arms by the sides"]}, "F3": {"title": "Full 3: lunge day, push", "wk": "A", "lifts": [{"id": "A1", "g": "K", "build": 1, "ex": "DB walking lunge, long stride", "s": 3, "rest": 0, "sw": ["DB split squat, long stance"], "lo": 10, "hi": 12, "side": "leg"}, {"id": "A2", "g": "D", "build": 0, "ex": "Seated DB lateral raise", "s": 3, "rest": 60, "sw": ["DB lateral raise, one arm"], "lo": 12, "hi": 15}, {"id": "B1", "g": "T", "build": 0, "ex": "DB hip thrust, feet on the step plate", "s": 2, "rest": 0, "sw": ["Band hip thrust"], "lo": 12, "hi": 15}, {"id": "B2", "g": "PR", "build": 0, "ex": "Half-kneeling landmine press", "s": 3, "rest": 60, "sw": ["Band overhead press"], "lo": 10, "hi": 12, "side": "side"}, {"id": "C1", "g": "CH", "build": 0, "ex": "DB floor press", "s": 2, "rest": 0, "sw": ["Push-up, hands on a rack bar"], "lo": 12, "hi": 15}, {"id": "C2", "g": "C", "build": 0, "ex": "Reverse crunch", "s": 2, "rest": 45, "sw": ["Heel taps"], "lo": 10, "hi": 15}], "circ": [{"g": "L", "ex": "Side-lying hip raise", "sw": ["Side-lying clam"]}, {"g": "H", "ex": "Band pull-through", "sw": ["Bodyweight good morning"]}, {"g": "TR", "ex": "DB kickback", "sw": ["Overhead band triceps press"]}, {"g": "CD", "ex": "Step-overs on the step plate", "sw": ["March in place, knees high"]}], "stretch": ["Low lunge, holding the back foot if it feels good", "Half split", "Pigeon, or figure four on the back", "Garland squat, or lying knees to chest"]}, "F4": {"title": "Full 4: bridge day, pull", "wk": "B", "lifts": [{"id": "A1", "g": "T", "build": 1, "ex": "Barbell glute bridge", "s": 3, "rest": 0, "sw": ["DB glute bridge"], "wave": 1, "lo": 8, "hi": 12}, {"id": "A2", "g": "D", "build": 0, "ex": "Bent-arm lateral raise", "s": 3, "rest": 75, "sw": ["Seated band lateral raise"], "lo": 12, "hi": 15}, {"id": "B1", "g": "H", "build": 0, "ex": "B-stance DB RDL", "s": 2, "rest": 0, "sw": ["DB Romanian deadlift"], "lo": 8, "hi": 10, "side": "leg"}, {"id": "B2", "g": "PL", "build": 0, "ex": "Band-assisted chin-up", "s": 3, "rest": 60, "sw": ["Wide-grip pulldown"], "lo": 6, "hi": 10}, {"id": "C1", "g": "PL", "build": 0, "ex": "Low row, neutral handle", "s": 2, "rest": 0, "sw": ["Band row"], "lo": 10, "hi": 12}, {"id": "C2", "g": "C", "build": 0, "ex": "Hollow-body hold", "s": 2, "rest": 45, "sw": ["Heel taps"], "lo": 20, "hi": 40, "u": "s"}], "circ": [{"g": "L", "ex": "Band monster walk", "sw": ["Side-lying clam"]}, {"g": "K", "ex": "Flying lunges with a double pulse", "sw": ["Double-pulse reverse lunges, no jump"]}, {"g": "BI", "ex": "Alternating DB curl", "sw": ["Band curl"]}, {"g": "CD", "ex": "Mountain climbers, hands on the bench", "sw": ["March in place, knees high"]}], "stretch": ["Low lunge", "Pigeon, or figure four on the back", "Seated forward fold", "Lying twist, knees together"]}, "F5": {"title": "Full 5: hinge day, push", "wk": "B", "lifts": [{"id": "A1", "g": "H", "build": 1, "ex": "Trap-bar Romanian deadlift", "s": 3, "rest": 0, "sw": ["Kettlebell sumo deadlift"], "lo": 12, "hi": 15}, {"id": "A2", "g": "D", "build": 0, "ex": "Lateral raise, pause at the top", "s": 3, "rest": 50, "sw": ["Seated band lateral raise"], "lo": 10, "hi": 12}, {"id": "B1", "g": "T", "build": 0, "ex": "Barbell hip thrust, 3-second pause", "s": 2, "rest": 0, "sw": ["DB hip thrust, 3-second pause"], "lo": 8, "hi": 10}, {"id": "B2", "g": "PR", "build": 0, "ex": "Standing DB press", "s": 3, "rest": 60, "sw": ["Standing landmine press"], "lo": 8, "hi": 10}, {"id": "C1", "g": "CH", "build": 0, "ex": "Incline push-up, hands on the bench", "s": 2, "rest": 0, "sw": ["DB floor press, light"], "lo": 8, "hi": 15}, {"id": "C2", "g": "C", "build": 0, "ex": "Side plank", "s": 2, "rest": 45, "sw": ["Side plank from the knees"], "lo": 20, "hi": 30, "u": "s", "side": "side"}], "circ": [{"g": "L", "ex": "Standing band abduction", "sw": ["Side-lying clam"]}, {"g": "K", "ex": "Skater lunges, side to side", "sw": ["Slow side steps into a lunge"]}, {"g": "TR", "ex": "Rope pushdown", "sw": ["Overhead band triceps press"]}, {"g": "CD", "ex": "Band punches, fast", "sw": ["March in place, knees high"]}], "stretch": ["Half split", "Wide-leg forward fold", "Figure four on the back", "Child’s pose, arms by the sides"]}, "F6": {"title": "Full 6: step-up day, pull", "wk": "B", "lifts": [{"id": "A1", "g": "K", "build": 1, "ex": "DB step-up onto the bench", "s": 3, "rest": 0, "sw": ["Step-up onto the step plate"], "lo": 8, "hi": 10, "side": "leg"}, {"id": "A2", "g": "D", "build": 0, "ex": "Thumbs-up side raise", "s": 3, "rest": 60, "sw": ["Seated band lateral raise"], "lo": 12, "hi": 15}, {"id": "B1", "g": "T", "build": 0, "ex": "Feet-elevated DB glute bridge", "s": 2, "rest": 0, "sw": ["Frog pumps, DB on the hips"], "lo": 12, "hi": 15}, {"id": "B2", "g": "PL", "build": 0, "ex": "Underhand pulldown", "s": 3, "rest": 60, "sw": ["Band pulldown"], "lo": 8, "hi": 10}, {"id": "C1", "g": "PL", "build": 0, "ex": "Kettlebell row", "s": 2, "rest": 0, "sw": ["Band row"], "lo": 10, "hi": 12, "side": "side"}, {"id": "C2", "g": "C", "build": 0, "ex": "Bear hover with shoulder taps", "s": 2, "rest": 45, "sw": ["Bird dog"], "lo": 8, "hi": 8, "side": "side"}], "circ": [{"g": "L", "ex": "Band seated abduction, 3 positions", "sw": ["Side-lying clam"]}, {"g": "H", "ex": "Light kettlebell swing", "sw": ["Band pull-through"]}, {"g": "BI", "ex": "EZ-bar curl", "sw": ["Band curl"]}, {"g": "CD", "ex": "Jump-rope steps, no rope", "sw": ["March in place, knees high"]}], "stretch": ["Low lunge, holding the back foot if it feels good", "Half split", "Pigeon, or figure four on the back", "Garland squat, or lying knees to chest"]}, "H1": {"title": "Home A: lunges and pull", "wk": "A", "lifts": [{"id": "A1", "g": "K", "build": 1, "ex": "Backpack walking lunge", "s": 3, "rest": 0, "sw": ["Backpack split squat"], "lo": 12, "hi": 15, "side": "leg"}, {"id": "A2", "g": "RD", "build": 0, "ex": "Band pull-apart", "s": 3, "rest": 45, "sw": ["Light side raises"], "lo": 15, "hi": 20}, {"id": "B1", "g": "T", "build": 0, "ex": "Single-leg hip thrust off a couch", "s": 2, "rest": 0, "sw": ["Band glute bridge"], "lo": 10, "hi": 12, "side": "leg"}, {"id": "B2", "g": "PL", "build": 0, "ex": "Band row", "s": 3, "rest": 60, "sw": ["Backpack row"], "lo": 15, "hi": 20}], "circ": [{"g": "L", "ex": "Band seated abduction, leaning forward", "sw": ["Side-lying clam"]}, {"g": "H", "ex": "Band good morning", "sw": ["Backpack RDL"]}, {"g": "C", "ex": "Side plank from the knees", "sw": ["Bird dog"]}, {"g": "CD", "ex": "Quick reverse lunges, no jump", "sw": ["March in place, knees high"]}], "stretch": ["Low lunge, holding the back foot if it feels good", "Half split", "Pigeon, or figure four on the back", "Garland squat, or lying knees to chest"]}, "H2": {"title": "Home B: step-ups and push", "wk": "B", "lifts": [{"id": "A1", "g": "K", "build": 1, "ex": "Step-up onto a stair or sturdy box, backpack on", "s": 3, "rest": 0, "sw": ["Bodyweight split squat"], "lo": 10, "hi": 15, "side": "leg"}, {"id": "A2", "g": "D", "build": 0, "ex": "Light side raises, bands or cans", "s": 3, "rest": 45, "sw": ["Band pull-apart"], "lo": 12, "hi": 15}, {"id": "B1", "g": "T", "build": 0, "ex": "Feet-elevated glute bridge", "s": 2, "rest": 0, "sw": ["Frog pumps"], "lo": 15, "hi": 20}, {"id": "B2", "g": "PR", "build": 0, "ex": "Band overhead press", "s": 3, "rest": 60, "sw": ["Skip it"], "lo": 12, "hi": 15}, {"id": "C1", "g": "CH", "build": 0, "ex": "Push-up, hands on a counter", "s": 2, "rest": 0, "sw": ["Push-up against a wall"], "lo": 8, "hi": 15}, {"id": "C2", "g": "C", "build": 0, "ex": "Bird dog", "s": 2, "rest": 30, "sw": ["Heel taps"], "lo": 8, "hi": 8, "side": "side"}], "circ": [{"g": "L", "ex": "Side-lying clam", "sw": ["Side-lying hip raise"]}, {"g": "H", "ex": "Single-leg RDL, bodyweight", "sw": ["Band good morning"]}, {"g": "BI", "ex": "Band curl", "sw": ["Backpack curl"]}, {"g": "CD", "ex": "Low-impact skater steps", "sw": ["March in place, knees high"]}], "stretch": ["Low lunge, holding the back foot if it feels good", "Half split", "Pigeon, or figure four on the back", "Garland squat, or lying knees to chest"]}};
+const SPLITS={"3-day full body": [["F1", "F2", "F3"], ["F4", "F5", "F6"]], "4-day split": [["L1", "U1", "L2", "U2"], ["L3", "U3", "L4", "U4"]], "Twice a week": [["F1", "F2"], ["F3", "F4"]], "Once plus home": [["F1", "H1"], ["F2", "H2"]]};
+const GNAME={"T": "Thrust", "H": "Hinge", "K": "Lunge", "L": "Abduction", "PR": "Shoulder press", "PL": "Back", "CH": "Chest, light", "D": "Side delts", "RD": "Rear delts", "HC": "Hamstrings", "C": "Core", "BI": "Biceps", "TR": "Triceps", "GL": "Glute pump", "CD": "Cardio"};
+
+</script>
+<script>
+// ---------- ENGINE: works out every weight from the saved workouts. No screen code in here. ----------
+const EPS=1e-6;
+const DBS=[2.5,5,7.5,10,12.5,15,17.5,20,22.5,25,27.5,30,35,40,45,50,55,60];
+const STEP={bar:5,trap:5,kb:5,cable:5,pin:5,ez:5,lm:2.5,bp:5};
+const isDB=eq=>eq==='db'||eq==='d1';
+const e1rm=(w,r)=>w*(1+r/30);
+const r25=x=>Math.round(x/2.5+EPS)*2.5;
+const num=x=>x===''||x===null||x===undefined||isNaN(+x)?null:+x;
+function up1(eq,w){if(isDB(eq)){for(const d of DBS)if(d>w+EPS)return d;return w;}return w+(STEP[eq]||5);}
+function down1(eq,w){if(isDB(eq)){let b=DBS[0];for(const d of DBS)if(d<w-EPS)b=d;return b;}return Math.max(eq==='bar'?45:STEP[eq]||5,w-(STEP[eq]||5));}
+function rDown(eq,x){if(isDB(eq)){let b=DBS[0];for(const d of DBS)if(d<=x+EPS)b=d;return b;}const s=STEP[eq]||5;return Math.max(eq==='bar'?45:s,Math.floor(x/s+EPS)*s);}
+function rNear(eq,x){if(isDB(eq)){let b=DBS[0];for(const d of DBS)if(Math.abs(d-x)<Math.abs(b-x)-EPS)b=d;return b;}const s=STEP[eq]||5;return Math.max(eq==='bar'?45:s,Math.round(x/s+EPS)*s);}
+const repsAt=(w,r,nw)=>30*(e1rm(w,r)/nw-1);
+const fmtW=w=>w===null||w===undefined?'':String(Math.round(w*100)/100);
+
+// ---- program shape ----
+const LEVELS={adv:{name:'Advanced',rir:1},int:{name:'Intermediate',rir:2},beg:{name:'Beginner',rir:3}};
+// reps for week pairs 1-2, 3-4 (heavy), 5-6, 7-8, 9-10 (heavy), 11-12
+const WAVE={adv:[8,6,8,6,5,10],int:[8,6,10,8,6,10],beg:[10,8,12,10,8,12]};
+const PCT={12:.70,10:.75,8:.80,6:.85,5:.875};
+const heavyPair=i=>i===1||i===4;
+// optional heavier hinge: heavy weeks 5, 6, 11, 12
+const HWAVE=[10,8,6,10,8,6];
+const GL=['T','H','K'];
+const JUMPS=new Set(Object.keys(EX).filter(n=>EX[n].k==='J'));
+const weighted=n=>EX[n]&&!['bw','band'].includes(EX[n].eq)&&EX[n].k!=='X'&&EX[n].k!=='J';
+const rirFor=(level,g)=>Math.max(LEVELS[level].rir,g==='PR'?2:1);
+const RANGE={};for(const k in W)for(const l of W[k].lifts)if(!RANGE[l.ex])RANGE[l.ex]={lo:l.lo,hi:l.hi,u:l.u,side:l.side};
+
+function setsFor(wid,l,m){const b=l.id[0],t=wid[0];
+  if(b==='A')return m===60&&t==='U'?l.s+1:l.s;
+  if(b==='B'){if(m===30)return 2;if('FH'.includes(t))return 3;if(t==='U'&&m===60)return W[wid].lifts.some(x=>x.id[0]==='B'&&x.g==='CH')?3:4;return l.s;}
+  return m===30?0:m===45?l.s:l.s+1;}
+// rounds of stations; at 30 minutes the core move from superset C takes one place
+function circFor(wid,m,stations){const t=wid[0];const c=stations||W[wid].circ;
+  if(m===30){let d=c.slice();const core=W[wid].lifts.find(l=>l.id==='C2'&&l.g==='C');
+    if(core&&t!=='L'&&!d.some(x=>x.g==='C')){const i=d.findIndex(x=>x.g===(t==='U'?'GL':'CD'));if(i>=0)d[i]={g:'C',ex:core.ex,sw:core.sw,pos:'core'};}
+    return [d];}
+  return m===60&&t!=='U'?[c,c,c]:[c,c];}// full rounds only
+const weekLetter=wk=>wk%2?'A':'B';
+const weekDays=(split,wk)=>SPLITS[split][wk%2?0:1];
+function schedule(split){const o=[];for(let wk=1;wk<=12;wk++)for(const wid of weekDays(split,wk))o.push({wk,wid,key:wk+'-'+wid});return o;}
+
+// ---- new-lifter start ----
+const START={S1:{title:'Start 1',lifts:[
+  {id:'M1',g:'T',ex:'Glute bridge, floor',lo:12,hi:12,easy:'Bodyweight only'},
+  {id:'M2',g:'H',ex:'Kettlebell deadlift from a raised step',lo:10,hi:10,easy:'Bodyweight hinge with a broomstick on your back'},
+  {id:'M3',g:'K',ex:'Low step-up, one hand on the rack',lo:8,hi:8,side:'leg',easy:'Sit to stand from the bench'},
+  {id:'M4',g:'PR',ex:'Seated dumbbell press',lo:10,hi:10,easy:'Band press'}],
+  circ:['Side steps with a band','Push-up, hands on a high bar','March in place','Heel taps']},
+ S2:{title:'Start 2',lifts:[
+  {id:'M1',g:'T',ex:'Hip thrust off the bench',lo:12,hi:12,easy:'Glute bridge on the floor'},
+  {id:'M2',g:'H',ex:'Dumbbell hinge',lo:10,hi:10,easy:'Hands sliding down your thighs, no weight'},
+  {id:'M3',g:'K',ex:'Split squat, one hand on the rack',lo:8,hi:8,side:'leg',easy:'Low step-up'},
+  {id:'M4',g:'PL',ex:'Band row, standing',lo:12,hi:12,easy:'Lighter band'}],
+  circ:['Side-lying clam','Light side raise','Bird dog','Step touches, side to side']}};
+const SEX={
+ 'Glute bridge, floor':{eq:'d1',step:1,cue:'On the floor, heels close. Lift to a straight line and squeeze for two counts. Add a dumbbell on your hips once it feels easy. Feel it in your glutes.'},
+ 'Kettlebell deadlift from a raised step':{eq:'kb',cue:'Kettlebell on a step between your feet. Push your hips back, flat back, stand and squeeze. Feel it in your glutes and the backs of your thighs.'},
+ 'Low step-up, one hand on the rack':{eq:'db',cue:'Whole foot on the step. Lift with the top leg and lower slowly. Feel it in the top glute. No weight is fine.'},
+ 'Seated dumbbell press':{eq:'db',cue:'Back supported, press up with your ribs down. Shoulders stay away from your ears.'},
+ 'Hip thrust off the bench':{eq:'d1',cue:'Bench under your shoulder blades, chin tucked, drive through your heels to a flat tabletop. Feel it in your glutes, not your low back.'},
+ 'Dumbbell hinge':{eq:'db',cue:'Soft knees, push your hips straight back, dumbbells close to your legs. Stop when the backs of your thighs pull, then stand and squeeze.'},
+ 'Split squat, one hand on the rack':{eq:'db',cue:'Long stance, drop straight down, push through the front heel. Feel it in your front glute. No weight is fine.'},
+ 'Band row, standing':{eq:'band',cue:'Pull your elbows back and squeeze your shoulder blades. Shoulders stay down.'}};
+const CHECKS=[['hinge','Hinges with a flat back'],['thrust','Thrusts without arching'],['step','Steps up without pushing off the back foot'],['press','Presses and rows without shrugging'],['breath','Breathes out through the hard part']];
+const CHECK_FOR={T:'thrust',H:'hinge',K:'step',PR:'press',PL:'press'};
+const STARTNEW={1:'One set of each move, very light. Stop with about 5 good reps left.',2:'Two sets of every move but the third. The first and last moves become a pair.',3:'A little more weight on any move your coach has ticked, and a second circuit round.',4:'On the last set of the first two moves, go until about 3 good reps are left. Those sets pick your starting weights.'};
+function startSchedule(){const o=[];for(let wk=1;wk<=4;wk++)for(const wid of['S1','S2'])o.push({wk,wid,key:'s'+wk+'-'+wid});return o;}
+function buildStart(P,wk,wid){const d=START[wid];return d.lifts.map((l,i)=>{const ses=doneSes(P).filter(s=>s.wid===wid);let w=null,why='Start very light. No weight is fine.';const cleared=(P.start.checks||{})[CHECK_FOR[l.g]];const eq=SEX[l.ex].eq;
+  for(const s of ses){const e=s.entries[l.id];const x=logged(e);if(x.length){w=num(x[x.length-1].w);}}
+  if(w!==null&&eq!=='band'){why='Same weight as last time.';if(wk===3&&cleared){w=w>0?up1(eq,w):(eq==='kb'?10:5);why='Your coach ticked this move, so a little more weight.';}}
+  if(eq==='band')why='Pick a band that leaves about 5 good reps.';
+  const sets=i!==2&&wk>=2?2:1;return Object.assign({},l,{i,sets,w,why,eq,weighted:eq!=='band',max:wk===4&&i<2,rir:3,name:l.ex,pair:wk>=2&&(i===0||i===3)?'A':null});});}
+
+// ---- saved state helpers ----
+function freshState(){return {v:1,on:false,set:{split:'3-day full body',level:'adv',mins:45,jumps:true,chest:'light',hinge:'reps',easyWk:null,kept:{}},start:{on:false,checks:{}},ses:{},seq:0,circ:{},cool:{},cue:{},cyc:1,updatedAt:0};}
+const doneSes=P=>Object.values(P.ses).filter(s=>s.done).sort((a,b)=>a.doneSeq-b.doneSeq);
+const logged=e=>((e&&e.sets)||[]).filter(x=>num(x.r)!==null);
+const dayNum=d=>{const [y,m,x]=d.split('-').map(Number);return Math.round(Date.UTC(y,m-1,x)/864e5);};
+// how many days in a row, ending yesterday, already have a workout
+function streakBefore(P,date,beforeSeq){const days=new Set(doneSes(P).filter(s=>s.kind!=='open'&&s.kind!=='nogym'&&(beforeSeq===undefined||s.doneSeq<beforeSeq)).map(s=>dayNum(s.date)));let n=0,d=dayNum(date)-1;while(days.has(d)){n++;d--;}return n;}
+function gapBefore(P,date,beforeSeq){let last=null;for(const s of doneSes(P)){if(beforeSeq!==undefined&&s.doneSeq>=beforeSeq)break;if(s.kind==='open'||s.kind==='nogym')continue;const d=dayNum(s.date);if(last===null||d>last)last=d;}return last===null?null:dayNum(date)-last;}
+
+// ---- old log: best and latest sets, read only ----
+const ALIAS={'DB hip thrust':['DB hip thrust (DB across the hips)'],'Barbell hip thrust, 3-second pause':['Barbell hip thrust, 3-s pause at the top'],
+ 'B-stance barbell hip thrust':['B-stance barbell hip thrust (90% on the front leg)','B-stance hip thrust'],'Single-arm DB row':['Single-arm DB row'],
+ 'DB reverse lunge, forward lean':['Deficit reverse lunge off the step plate, forward lean','Deficit reverse lunge off the step plate'],'DB curtsy lunge':['Curtsy lunge'],
+ 'DB step-up onto the bench':['DB step-up onto the bench, forward lean','DB step-up onto the bench, 3-s lower','DB step-up onto the bench, lean forward'],
+ 'Neutral-grip pulldown':['Neutral-grip pulldown on the lat tower'],'Wide-grip pulldown':['Wide-grip pulldown on the lat tower'],'Low row, neutral handle':['Low row on the lat tower, neutral handle'],
+ 'Face pull, rope':['Face pull, rope on the lat tower','Face pull'],'Rope pushdown':['Rope pushdown on the lat tower'],'Cable pull-through':['Cable pull-through, rope on the low pulley'],
+ 'DB hip thrust, feet on the step plate':['DB hip thrust, feet elevated on the step plate'],'Back extension on the GHR, glute focus':['Back extension on the GHR, plate on chest'],
+ 'Hip abduction machine, leaning forward':['Hip abduction machine, torso leaning forward','Hip abduction machine'],'Alternating DB curl':['Alternating DB curl, hard supination','DB curl'],'DB kickback':['DB kickback, 1-s squeeze'],
+ 'Trap-bar Romanian deadlift':['Trap-bar RDL'],'DB Romanian deadlift':['DB RDL','DB RDL (60s cap)'],'Barbell Romanian deadlift':['Barbell RDL']};
+const matches=(n,ex)=>n===ex||(ALIAS[ex]||[]).includes(n);
+function oldSets(old,ex){const o=[];for(const s of Object.values(old||{})){if(!s||!s.date)continue;for(const e of Object.values(s.entries||{}))if(e&&matches(e.exercise,ex))for(const x of logged(e))if(num(x.w)>0&&num(x.r)>0)o.push({date:s.date.slice(0,10),w:num(x.w),r:num(x.r)});}return o.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);}
+const oldMemo=new WeakMap();
+function oldBest(old,ex){if(!old)return null;let m=oldMemo.get(old);if(!m){m={};oldMemo.set(old,m);}if(ex in m)return m[ex];
+  const o=oldSets(old,ex);if(!o.length)return m[ex]=null;const last=dayNum(o[o.length-1].date);let b=0;for(const x of o)if(last-dayNum(x.date)<=60)b=Math.max(b,e1rm(x.w,Math.min(15,x.r)));
+  const day=o.filter(x=>x.date===o[o.length-1].date);return m[ex]={e1:b,date:o[o.length-1].date,w:day[day.length-1].w};}
+// estimate handed over by the four-week start: last logged set of a move, 3 reps left counted back
+function startEst(P,wid,id){let v=null;for(const s of doneSes(P)){if(s.wid!==wid)continue;const x=logged(s.entries[id]);if(!x.length)continue;const l=x[x.length-1];if(num(l.w)>0)v=e1rm(num(l.w),Math.min(20,num(l.r)+2));}return v;}
+function seedFor(P,old,ex,eq,lo,hi){
+  const o=oldBest(old,ex);if(o)return {w:down1(eq,o.w),why:`Your last weight in the old program was ${fmtW(o.w)}. This starts one step lighter.`};
+  const from=(est,f,txt)=>est?{w:rDown(eq,est*f/(1+(hi+2)/30)),why:txt}:null;const T='From your last set in the four-week start.';
+  if(ex==='DB hip thrust'||ex==='DB glute bridge'||ex==='Feet-elevated DB glute bridge'||ex==='DB hip thrust, feet on the step plate')return from(startEst(P,'S2','M1'),.9,T);
+  if(ex==='DB Romanian deadlift'||ex==='DB RDL')return from(startEst(P,'S2','M2'),.95,T);
+  if(ex==='Kettlebell RDL'||ex==='Kettlebell sumo deadlift'||ex==='DB sumo deadlift')return from(startEst(P,'S1','M2'),.95,T);
+  if(ex==='Barbell Romanian deadlift'||ex==='Trap-bar Romanian deadlift'){const s=startEst(P,'S2','M2');if(!s)return null;const w=2*s*.9/(1+(hi+2)/30);return w<45?null:{w:rDown(eq,w),why:T};}
+  if(ex==='Seated DB overhead press'||ex==='Standing DB press'||ex==='Arnold press')return from(startEst(P,'S1','M4'),.95,T);
+  return null;}
+
+// ---- lifts with a working max: the thrust, the bridge, and the hinges when the heavier setting is on ----
+function waveStep(name,wk,level,s){const i=Math.floor((wk-1)/2);if(name==='Barbell hip thrust'||name==='Barbell glute bridge'){const g=WAVE[level][i];return {goal:g,heavy:heavyPair(i),low:WAVE[level][0]};}
+  const g=HWAVE[i];return {goal:g,heavy:g===6,low:10};}
+function initTM(P,old,name){const o=oldBest(old,name);if(o)return {tm:.9*o.e1,src:'old',date:o.date};
+  if(name==='Barbell hip thrust'||name==='Barbell glute bridge'){const s=startEst(P,'S2','M1');if(s)return {tm:.9*s,src:'start'};}
+  return {tm:null};}
+// state of a working-max lift after every finished workout before `beforeSeq`
+function tmState(P,old,name,beforeSeq){const st=Object.assign({exp:0,reset:false,streak:0,bank:false,best:0,hist:[],msg:''},initTM(P,old,name));const o=oldBest(old,name);if(o)st.best=o.e1;
+  let first=true;
+  for(const s of doneSes(P)){if(beforeSeq!==undefined&&s.doneSeq>=beforeSeq)break;if(s.kind)continue;
+    for(const e of Object.values(s.entries||{})){if(e.ex!==name)continue;const x=logged(e);if(!x.length)continue;
+      if(!e.wave){if(name!=='Barbell hip thrust'&&name!=='Barbell glute bridge'){const l=x[x.length-1];if(num(l.w)>0){st.tm=.9*e1rm(num(l.w),Math.min(15,num(l.r)+(e.add||0)));st.exp=Math.max(st.exp,1);}}continue;}
+      if(first){first=false;if(st.src==='old'&&st.tm&&dayNum(s.date)-dayNum(st.date)>=14)st.tm*=.85/.9;}
+      applyTM(P,st,s,e,x,name);}}
+  return st;}
+function applyTM(P,st,s,e,x,name){const level=s.level||'adv';const g=e.wave.goal,add=e.add||0;st.msg='';
+  if(s.easy){st.msg='Easier week: nothing changes.';return;}
+  if(x.length<Math.min(2,e.n||3)){st.msg='Only one set logged, so nothing changes.';return;}
+  const last=x[x.length-1];const lw=num(last.w),lr=num(last.r);if(!lw){st.msg='No weight logged, so nothing changes.';return;}
+  const est=e1rm(lw,Math.min(15,lr+(e.wave.max?add:0)));const before=st.tm;const gap=gapBefore(P,s.date,s.doneSeq);if(st.tm&&gap!==null&&gap>=14)st.tm*=.95;
+  const top=Math.max(...x.filter(q=>num(q.w)>0).map(q=>e1rm(num(q.w),Math.min(15,num(q.r)))));
+  const push=(why)=>{st.hist.push({date:s.date,tm:st.tm,est,why});st.msg=why;};
+  if(st.tm===null){st.tm=.9*est;st.exp=1;st.best=Math.max(st.best,top);push(`Your last set, ${fmtW(lw)} x ${lr}, sets the starting weight.`);return;}
+  const plan=e.planned||0;
+  const short=x.map((q,i)=>{const w=num(q.w)||0,isLast=i===x.length-1;let r=num(q.r);if(plan&&w<plan-EPS)r=Math.floor(repsAt(w,r+(isLast&&e.wave.max?add:0),plan)+EPS);return Math.max(0,g-r);});
+  const mx=Math.max(...short),ns=short.filter(z=>z>0).length;
+  if(st.exp<2){const t=Math.max(st.tm*.9,Math.min(st.tm*1.1,.9*est));const b2=streakBefore(P,s.date,s.doneSeq)>0;st.exp++;st.best=Math.max(st.best,top);
+    if(t<st.tm&&b2){push('Second day in a row, so a short set changes nothing.');return;}
+    const dir=t>st.tm*1.002?'up':t<st.tm*.998?'down':'same';st.tm=t;push(dir==='same'?`Your last set, ${fmtW(lw)} x ${lr}, matches the plan.`:`Your last set, ${fmtW(lw)} x ${lr}, moves the plan ${dir}.`);return;}
+  const wasBank=st.bank,wasReset=st.reset;st.bank=false;st.reset=false;
+  if(mx>=2||ns>=2){if(streakBefore(P,s.date,s.doneSeq)>0){st.reset=wasReset;push('Second day in a row, so a short set changes nothing.');return;}
+    st.streak++;st.reset=true;if(st.streak>=2){st.tm*=.95;push('Short twice running, so 5% lighter and back to the easiest day.');}else push('Reps came up short, so next time is the easiest day.');return;}
+  st.streak=0;
+  let raise=0;if(e.wave.max&&!wasBank&&ns===0)raise=Math.max(0,Math.min(.9*est/st.tm-1,.05));
+  if(e.wave.heavy&&ns===0)raise=Math.max(raise,.0125);
+  const pr=top>st.best+EPS&&st.best>0&&!wasBank;st.best=Math.max(st.best,top);
+  st.tm*=1+raise;if(pr&&level!=='beg'){st.bank=true;push(`New record. Next time is a little easier, with no max set.`);}
+  else push(raise>0?`Your last set, ${fmtW(lw)} x ${lr}, moves it up ${Math.round(raise*1000)/10}%.`:'On plan, so the weight follows the week.');}
+function tmPlan(P,old,name,wk,level,date,easy,bs){const st=tmState(P,old,name,bs);const ws=waveStep(name,wk,level);let goal=ws.goal,heavy=ws.heavy;
+  if(st.reset){goal=ws.low;heavy=false;}
+  let tm=st.tm,why=st.msg;if(tm===null)return {w:null,goal,heavy,max:!easy,why:'Start light and add weight between sets. Your last set picks the next weight.',st};
+  if(st.exp===0){if(st.src==='old'){if(dayNum(date)-dayNum(st.date)>=14){tm*=.85/.9;why='From your best recent sets in the old program, a little lighter after the time off.';}else why='From your best recent sets in the old program.';}else why='From your last set in the four-week start.';}
+  const gap=gapBefore(P,date,bs);if(gap!==null&&gap>=14&&st.exp>0){tm*=.95;why='Two weeks or more off, so a little lighter today.';}
+  let w=r25(tm*PCT[goal]*(st.bank?.95:1));if(w<45){w=45;why='The bar alone is 45 lb. If that is too heavy, use the dumbbell swap.';}
+  return {w,goal,heavy,max:!easy&&!st.bank,bank:st.bank,reset:st.reset,why,st};}
+
+// ---- everything else that uses weight or reps ----
+function exHist(P,ex,circ,beforeSeq){const o=[];for(const s of doneSes(P)){if(beforeSeq!==undefined&&s.doneSeq>=beforeSeq)break;if(s.kind)continue;
+  const src=circ?Object.values(s.circ||{}):Object.values(s.entries||{});for(const e of src){if(e.ex!==ex)continue;if(circ?num(e.r)===null:!logged(e).length)continue;o.push({s,e});}}return o;}
+function accPlan(P,old,slot,date,beforeSeq){const ex=slot.ex,m=EX[ex],eq=m.eq,k=slot.kind||m.k,lo=slot.lo,hi=slot.hi;const h=exHist(P,ex,false,beforeSeq);
+  const isW=weighted(ex);let w=null,why='',tgt=hi,low=false,i=0,chest=0;
+  if(!h.length){if(!isW)return {w:null,target:hi,why:k==='H'?`Hold ${lo} to ${hi} seconds.`:eq==='band'?'Pick a band that makes the last reps hard.':'Bodyweight. Slow and clean.',first:true};
+    const sd=seedFor(P,old,ex,eq,lo,hi);return {w:sd?sd.w:null,target:hi,first:true,why:sd?sd.why:k==='G'?'Start light, about what you could do for 15 a leg.':'Start light. You can change it between sets.'};}
+  const cap=k==='H'?hi+15:Math.max(20,hi);
+  for(const {s,e} of h){const x=logged(e);const last=x[x.length-1],lw=num(last.w)||0,lr=num(last.r),mn=Math.min(...x.map(q=>num(q.r)));const add=e.add||0,early=x.slice(0,-1).every(q=>num(q.r)>=hi);
+    if(!isW){if(s.easy){why='Easier week: same target.';continue;}
+      const st=k==='H'?5:1;const top=e.target||tgt;if(mn>=top){tgt=Math.min(cap,Math.max(tgt,top)+st);why=tgt>=cap&&top>=cap?(eq==='band'?'Move to a heavier band and start back at the low end.':'Slow it down or use a harder version.'):k==='H'?`Every hold reached ${top}, so aim for ${tgt} seconds.`:`Every set reached ${top}, so aim for ${tgt}.`;if(tgt>=cap&&top>=cap&&eq==='band')tgt=hi;}
+      else why=`Same target, ${top}${k==='H'?' seconds':''}, on every set.`;i++;continue;}
+    if(s.easy){w=lw;why='Easier week: same weight.';continue;}
+    const b2=streakBefore(P,s.date,s.doneSeq)>0;const eLo=k==='S'?Math.min(8,e.lo||lo):e.lo||lo,eHi=e.hi||hi;
+    const miss=()=>{if(b2){w=lw;why='Second day in a row, so a short set changes nothing.';return;}
+      if(low||lr<=eLo-3){w=down1(eq,lw);why=w<lw?`Last set was ${lr}, so one step lighter.`:'Already the lightest. Use the swap if it is too heavy.';low=false;tgt=hi;}else{w=lw;low=true;why=`Last set was ${lr}, under ${eLo}. Same weight, one more try.`;}};
+    const stay=()=>{w=lw;low=false;tgt=Math.min(20,Math.max(tgt,Math.min(20,lr+1)));why=`The next weight is a big jump, so add reps first. Aim for ${tgt}.`;if(tgt>=20&&lr>=20)why='The next weight is a big jump. Stay at 20 slow reps, or use the band or cable swap.';};
+    const nx=up1(eq,lw);
+    if(lw<=0){w=null;why='Log a weight and the next one can be worked out.';i++;continue;}
+    if(k==='C'){const good=x.length>=2&&x.every(q=>num(q.r)>=15);chest=good?chest+1:0;if(chest>=2){w=nx;chest=0;why='Every set reached 15 twice running, so one step up.';low=false;}else if(lr<eLo)miss();else{w=lw;low=false;why=good?'Every set reached 15. Once more and it goes up.':'Same weight, with about 3 left on every set.';}}
+    else if(k==='G'){const c=lr+add;if(i<2&&c>=eHi+8){w=up1(eq,nx);low=false;why=`Last set was ${lr}, well past ${eHi}, so two sizes up.`;}else if(c>=eHi+3&&nx>lw){w=nx;low=false;why=`Last set was ${lr}, so the next size up.`;}else if(lr<eLo)miss();else{w=lw;low=false;why=`Same weight. ${Math.max(eHi+3-add,eLo)} on the last set moves it up.`;}}
+    else if(k==='S'){const c=lr+add;const need=e.max?eHi:Math.max(eHi,e.target||0);if(early&&lr>=need){if(repsAt(lw,Math.min(25,c),nx)>=8-EPS&&nx>lw){w=nx;low=false;tgt=hi;why=`Last set was ${lr}, so one step up.`;}else stay();}else if(lr<eLo)miss();else{w=lw;low=false;why=`Same weight until every set reaches ${need}.`;}}
+    else{// hinges, presses, pulls, thrust variations, machine
+      const c=Math.min(25,lr+add);const mid=(eLo+eHi)/2;const lim=slot.g==='H'?.10:.25;
+      if(i<2&&e.max){const pred=e1rm(lw,c)/(1+(mid+add)/30);let nw=rNear(eq,Math.max(lw*(1-lim),Math.min(lw*(1+lim),pred)));if(slot.g==='H'&&nw>lw*1.1+EPS)nw=Math.max(lw,rDown(eq,lw*1.1));if(slot.g==='H'&&nw===lw&&early&&lr>=eHi&&pred>=nx)nw=nx;
+        if(nw<lw&&b2){w=lw;why='Second day in a row, so a short set changes nothing.';}else if(nw<lw&&lr>=eLo){w=lw;why=`Last set was ${lr}. Same weight.`;}else{w=nw;why=nw>lw?`Last set was ${fmtW(lw)} x ${lr}, so it goes up.`:nw<lw?`Last set was ${lr}, so it comes down.`:`Last set was ${lr}. Same weight.`;}low=false;}
+      else if(early&&lr>=eHi){const pred=e1rm(lw,c)/(1+(eHi+add)/30);if(nx>lw&&(nx<=lw*1.08+EPS||repsAt(lw,c,nx)-add>=eLo-EPS)){w=Math.max(nx,rDown(eq,Math.min(pred,lw*1.10)));low=false;tgt=hi;why=`Every set reached ${eHi}, so it goes up.`;}else stay();}
+      else if(lr<eLo)miss();
+      else{w=lw;low=false;why=early?`Last set was ${lr}. Same weight, aim for ${eHi}.`:`Same weight until every set reaches ${eHi}.`;}}
+    i++;}
+  if(isW&&date&&w!==null){const gap=gapBefore(P,date,beforeSeq);if(gap!==null&&gap>=14){const d=down1(eq,w);if(d<w){w=d;why='Two weeks or more off, so one step lighter today.';}}}
+  return {w,target:Math.max(tgt,hi),why};}
+function circPlan(P,old,ex,beforeSeq){if(!weighted(ex)){const h=exHist(P,ex,true,beforeSeq);const b=h.length?num(h[h.length-1].e.r):null;return {w:null,why:b?`Last time: ${b} reps.`:'',last:b};}
+  const eq=EX[ex].eq;const h=exHist(P,ex,true,beforeSeq);if(!h.length){const o=oldBest(old,ex);return {w:o?down1(eq,o.w):null,why:o?`Your last weight in the old program was ${fmtW(o.w)}. Go a little lighter here.`:'Pick a weight for 12 to 15 good reps in 40 seconds.'};}
+  let w=null,why='';for(const {e} of h){const lw=num(e.w),r=num(e.r);if(!lw){continue;}const nx=up1(eq,lw);
+    if(r>=15){if(nx>lw&&repsAt(lw,Math.min(25,r),nx)>=8-EPS){w=nx;why=`Last round was ${r}, so one step up.`;}else{w=lw;why='The next weight is a big jump, so keep adding reps.';}}
+    else if(r<8){w=down1(eq,lw);why=`Last round was ${r}, so one step lighter.`;}else{w=lw;why=`Last round was ${r}. At 15 it goes up.`;}}
+  return {w,why};}
+
+// ---- today's workout, with settings and swaps applied ----
+function buildDay(P,old,wk,wid,mins,date,bs){const st=P.set,level=st.level,easy=st.easyWk===P.cyc+':'+wk;const D=W[wid];const ses=P.ses[sesKey(P,wk,wid)]||{};const picks=ses.picks||{};
+  const out={wid,wk,mins,easy,title:D.title,letter:weekLetter(wk),lifts:[],stretch:(P.cool[wid]&&P.cool[wid].poses)||D.stretch};
+  for(const l of D.lifts){let n=setsFor(wid,l,mins);if(!n)continue;if(easy)n=Math.min(2,n);
+    let ex=l.ex,g=l.g,base=l;let forced='';
+    if(l.g==='CH'&&st.chest==='none'){ex='Band face pull';forced='chest';}
+    const pick=picks[l.id]||st.kept[l.ex];if(pick&&EX[pick]&&!(forced&&!picks[l.id]))ex=pick;
+    const swapped=ex!==l.ex;const m=EX[ex];const R=swapped?(RANGE[ex]&&!RANGE[ex].wave&&m.k!=='M'?RANGE[ex]:m.k==='H'?{lo:20,hi:30,u:'s'}:m.k==='R'?{lo:Math.max(10,l.u?8:l.lo),hi:l.u?10:Math.max(12,l.hi),side:l.side}:{lo:l.lo,hi:l.hi,side:l.side}):l;
+    const partner=l.id==='A2'&&wid[0]!=='U';const canMax=['L','S','G'].includes(m.k)&&!partner&&!easy&&g!=='CH';
+    const rir=rirFor(level,g);const add=canMax?rir-1:partner?2:0;
+    const x={id:l.id,pair:l.id[0],g:forced?'RD':g,build:!!l.build,ex,orig:l.ex,swapped,sw:l.sw,sets:n,lo:R.lo,hi:R.hi,u:R.u,side:R.side,rest:l.rest,eq:m.eq,k:m.k,weighted:weighted(ex),max:canMax,rir,add,partner};
+    const heavyHinge=st.hinge==='heavy'&&l.build&&(ex==='Barbell Romanian deadlift'||ex==='Trap-bar Romanian deadlift');
+    if((m.k==='M'&&l.wave)||heavyHinge){const p=tmPlan(P,old,ex,wk,level,date,easy,bs);const rr=LEVELS[level].rir;Object.assign(x,{wave:{goal:p.goal,heavy:p.heavy,max:p.max},w:p.w,why:p.why,max:p.max,rir:rr,add:rr-1,lo:p.goal,hi:p.goal,bank:p.bank,target:p.goal});if(p.heavy)x.heavy=true;}
+    else{if(m.k==='M'){x.lo=8;x.hi=12;}const p=accPlan(P,old,x,date,bs);x.w=p.w;x.why=p.why;x.target=p.target;x.first=p.first;
+      if(m.k==='M')x.kind='L';}
+    out.lifts.push(x);}
+  const sts=stationsFor(P,wid);out.rounds=circFor(wid,mins,sts);if(easy)out.rounds=out.rounds.slice(0,2);
+  const seen={};for(const r of out.rounds)for(const c of r){if(seen[c.ex])continue;let ex=c.ex;const id=c.pos==='core'?'core':'h'+sts.indexOf(c);
+    if(picks[id]&&EX[picks[id]])ex=picks[id];else if(st.kept[c.ex])ex=st.kept[c.ex];
+    if(!st.jumps&&JUMPS.has(ex))ex=!JUMPS.has(c.sw[0])?c.sw[0]:'March in place, knees high';
+    if(st.chest==='none'&&EX[ex].g==='CH')ex='Band face pull';
+    seen[c.ex]=Object.assign({id,ex,orig:c.ex,sw:c.sw,g:c.g,weighted:weighted(ex),eq:EX[ex].eq,side:ONESIDE.has(ex)},circPlan(P,old,ex,bs));}
+  out.rounds=out.rounds.map(r=>r.map(c=>seen[c.ex]));out.stations=Object.values(seen);
+  out.work=level==='beg'?30:40;out.off=level==='beg'?30:20;out.poseSec={30:30,45:60,60:120}[mins];
+  return out;}
+const ONESIDE=new Set(['Standing band abduction','Side-lying hip raise','Side-lying clam','Standing band kickback','Hands-and-knees band kickback','Single-leg glute bridge, bodyweight','Single-leg RDL, bodyweight','Side plank','Side plank from the knees','Side plank with a leg lift','Cable lateral raise','Pallof press','Bodyweight split squat']);
+const stationsFor=(P,wid)=>{const c=P.circ[wid];return W[wid].circ.map((x,i)=>c&&c.st&&c.st[i]&&EX[c.st[i]]?{g:x.g,ex:c.st[i],sw:[...new Set([x.ex,...x.sw])].filter(n=>n!==c.st[i])}:x);};
+const sesKey=(P,wk,wid)=>P.cyc+':'+wk+'-'+wid;
+const startKey=(wk,wid)=>'s'+wk+'-'+wid;
+function nextUp(P){if(P.start.on){const n=startSchedule().find(x=>!(P.ses[startKey(x.wk,x.wid)]||{}).done);return n?Object.assign({start:true},n):null;}
+  // a finished or skipped workout is passed over; the order holds whatever the calendar says
+  return schedule(P.set.split).find(x=>{const s=P.ses[sesKey(P,x.wk,x.wid)];return !(s&&(s.done||s.skip));})||null;}
+const NOJUMPLIST=()=>Object.values(W).flatMap(d=>d.circ.map(c=>c.ex)).filter(e=>JUMPS.has(e));
+
+// ---- the round clock: every round starts on time, and rest is whatever is left in the round ----
+const RSEC={A:240,B:180,C:180},WARM_SEC=120,WU_SEC=90,CIRC_SETUP=30,ROUND_GAP=45;
+function clockPlan(d){const segs=[{t:'warm',label:'Breathing and bands',sec:WARM_SEC}];const heavy=d.lifts.some(l=>l.heavy);const wu=heavy?3:2;
+  for(let i=1;i<=wu;i++)segs.push({t:'wu',pair:'A',label:`Warm-up round ${i} of ${wu}`,sec:WU_SEC,r:i,of:wu});
+  const starts={};let at=WARM_SEC+wu*WU_SEC;const pairs={};for(const l of d.lifts)(pairs[l.pair]=pairs[l.pair]||[]).push(l);
+  for(const p of Object.keys(pairs).sort()){const n=Math.max(...pairs[p].map(l=>l.sets));starts[p]=at;for(let i=1;i<=n;i++){segs.push({t:'round',pair:p,label:`Superset ${p}, round ${i} of ${n}`,sec:RSEC[p],r:i,of:n});at+=RSEC[p];}}
+  starts.circ=at;const circ=CIRC_SETUP+d.rounds.reduce((a,x)=>a+x.length*(d.work+d.off)-d.off,0)+ROUND_GAP*(d.rounds.length-1);at+=circ;starts.cool=at;const cool=d.poseSec*d.stretch.length;at+=cool;
+  return {segs,starts,wu,total:at,circ,cool};}
+
+</script>
+<script>
+// ---------- SCREENS ----------
+{
+const CACHE='thrive-view-cache';
+let S={sessions:{},pb12:freshState(),updatedAt:0};let P=S.pb12;
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+const niceDate=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});};
+const mmss=s=>Math.floor(s/60)+':'+String(Math.max(0,Math.ceil(s%60)===60?0:Math.ceil(s%60))).padStart(2,'0');
+const rtxt=(lo,hi)=>lo===hi?String(lo):lo+' to '+hi;
+// ---- plain names for new lifters ----
+const PLAIN=[[/^DB RDL$/,'Dumbbell hinge (Romanian deadlift)'],[/\bRDL\b/,'hinge (Romanian deadlift)'],[/\bDB\b/g,'Dumbbell'],[/on the GHR, glute focus/,'on the glute-ham bench'],[/B-stance barbell/,'Staggered-stance barbell'],[/^B-stance/,'Staggered-stance'],[/EZ-bar/,'Curved-bar']];
+const nm=ex=>{let s=ex;if(P.set.level==='beg'){for(const [a,b] of PLAIN)s=s.replace(a,b);s=s.replace(/, Dumbbell/,', dumbbell').replace(/ Dumbbell/g,(m,o)=>o?' dumbbell':m);}return s;};
+// ---- saving ----
+function adopt(r){S=Object.assign({sessions:{}},r);S.pb12=Object.assign(freshState(),r.pb12);S.pb12.set=Object.assign(freshState().set,r.pb12.set);P=S.pb12;}
+// ---- reading Blake's log ----
+let seen=0,phase='load',phaseMsg='',checked=0,okNow=null,pend=false,pulling=false,shown=false;
+const clockTime=ms=>new Date(ms).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
+const whenTxt=ms=>{const d=new Date(ms),n=new Date();return d.toDateString()===n.toDateString()?clockTime(ms):d.toLocaleDateString(undefined,{month:'short',day:'numeric'})+', '+clockTime(ms);};
+function sync(){const e=$('sync');e.hidden=phase!=='in';delete e.dataset.a;
+  if(okNow==='out'){e.textContent='Tap to sign in again';e.dataset.a='resign';e.className='sync warn';return;}
+  if(okNow===null){e.textContent='Checking';e.className='sync';return;}
+  e.textContent=okNow?'Up to date':checked?'No signal since '+clockTime(checked):'No signal';e.className='sync '+(okNow?'ok':'warn');}
+function bar(){const e=$('viewbar');e.hidden=phase!=='in';if(e.hidden)return;
+  e.innerHTML=`<b>${HOST.DEMO?'Preview with made-up numbers':'View only'}</b><span>${HOST.DEMO?'A new set shows up every few seconds, the way Blake’s will. ':seen?`Blake last saved ${esc(whenTxt(seen))}. `:''}Green numbers are planned, bold white ones are logged. Faded buttons work only in Blake’s app.</span>`;}
+// anything on screen that isn't in the list of look-around actions is switched off
+function lock(root){for(const b of root.querySelectorAll('[data-a]'))if(!Object.hasOwn(A,b.dataset.a))b.disabled=true;for(const i of root.querySelectorAll('input,textarea,select'))if(i.id!=='hx')i.disabled=true;}
+const busy=()=>!$('sheet').hidden||!!(document.activeElement&&document.activeElement.id==='hx');
+function redraw(){if(busy()){pend=true;return;}render();}
+function readCache(){try{const c=JSON.parse(localStorage.getItem(CACHE));if(c&&HOST.me()&&c.owner===HOST.me().owner&&c.log&&c.log.pb12)return c;}catch(e){}return null;}
+function writeCache(l){if(HOST.DEMO)return;try{localStorage.setItem(CACHE,JSON.stringify({owner:HOST.me().owner,at:Date.now(),log:l}));}catch(e){}}
+function forget(){try{localStorage.removeItem(CACHE);}catch(e){}S={sessions:{},pb12:freshState(),updatedAt:0};P=S.pb12;seen=0;checked=0;okNow=null;cur=null;shown=false;}
+async function pull(){if(pulling||phase!=='in'||!HOST.me())return;pulling=true;
+  try{const a=await HOST.live();if(a==='out'){okNow='out';sync();return;}if(a!=='in')throw new Error('offline');
+    const at=await HOST.stamp();
+    if(!at){const w=await HOST.who();if(w.state==='closed'){forget();closeSheet();setPhase('closed');render();return;}if(w.state!=='in')throw new Error('offline');}
+    if(at!==seen||!shown){const l=at?await HOST.get():null;if(l)adopt(l);seen=at;shown=true;if(l)writeCache(l);redraw();}
+    checked=Date.now();okNow=true;
+  }catch(e){okNow=false;}finally{pulling=false;}
+  sync();if(pend&&!busy())render();}
+// ---- sign-in ----
+const setPhase=(p,m)=>{phase=p;phaseMsg=m||'';document.body.classList.toggle('authing',p!=='in');sync();bar();};
+function authHTML(){if(phase==='load')return '<div class="card"><p>Loading Blake’s log…</p></div>';
+  if(phase==='closed')return `<div class="card"><h2 class="big">This sign-in can’t see Blake’s log yet</h2><p>It has to be added as a viewer first. If you train with Blake, use your own app instead.</p><button class="btn p wide" data-a="again">Try again</button><button class="btn wide" data-a="signout">Sign in as someone else</button></div>`;
+  if(phase==='down')return `<div class="card"><h2 class="big">No connection</h2><p>I couldn't reach the sign-in. Check your signal and try again.</p><button class="btn p wide" data-a="again">Try again</button></div>`;
+  const f=phase==='forgot';return `<form class="card" id="auth"><h2 class="big">${f?'Reset your password':'See Blake’s log'}</h2><p class="note">${f?'Enter your email and you will get a link. It opens the client app, where you set a new password. Then come back here and sign in.':'Sign in with your own email and password, not Blake’s. You can look at everything and change nothing.'}</p>
+  <label class="fl" for="auE">Email</label><input type="email" id="auE" autocomplete="email" inputmode="email" autocapitalize="none">${f?'':'<label class="fl" for="auP">Password</label><input type="password" id="auP" autocomplete="current-password">'}
+  <p class="notice" id="auM" role="alert"${phaseMsg?'':' hidden'}>${esc(phaseMsg)}</p><button class="btn p wide tall" id="auGo">${f?'Send the link':'Sign in'}</button><button type="button" class="lk" data-a="${f?'tosignin':'toforgot'}">${f?'Back to sign in':'Forgot your password?'}</button></form>`;}
+function openCached(){const c=readCache();if(!c)return false;adopt(c.log);seen=+c.log.updatedAt||0;checked=c.at;shown=true;return true;}
+async function start(){setPhase('load');let opened=null;if(HOST.last()&&openCached()){opened=HOST.me().owner;setPhase('in');}render();
+  const w=await HOST.who();
+  if(w.state==='out'&&opened){okNow='out';sync();return;}
+  if(w.state==='closed')forget();
+  if(w.state!=='in'&&w.state!=='offline'){setPhase({out:'signin',closed:'closed',down:'down'}[w.state]);render();return;}
+  if(opened!==w.me.owner){forget();if(w.state==='offline'&&!openCached()){setPhase('down');render();return;}}
+  setPhase('in');if(w.state==='offline'){okNow=false;sync();render();return;}
+  await pull();if(!shown&&phase==='in'){setPhase('down');render();}}
+document.addEventListener('submit',async ev=>{if(ev.target.id!=='auth')return;ev.preventDefault();const say=m=>{const e=$('auM');if(e){e.textContent=m;e.hidden=!m;}};const go=$('auGo'),em=$('auE').value.trim().toLowerCase();if(!/^\S+@\S+\.\S+$/.test(em)){say("That email doesn't look right.");return;}
+  go.disabled=true;if(phase==='forgot'){const e=await HOST.forgot(em);go.disabled=false;say(e||'Sent. Check your email, and the spam folder. The link works for an hour.');return;}
+  const pw=$('auP').value;if(!pw){go.disabled=false;say('Enter your password.');return;}const e=await HOST.signIn(em,pw);go.disabled=false;if(e){say(e);return;}location.hash='today';start();});
+addEventListener('online',()=>pull());document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull();});setInterval(()=>{if(!document.hidden)pull();},HOST.EVERY);
+// ---- workout in progress ----
+let cur=null;// {wk,wid,start}
+const T=()=>today();
+const old=()=>S.sessions;
+function selected(){return cur&&!!cur.start===!!P.start.on?cur:homeSel();}
+const keyOf=c=>c.start?startKey(c.wk,c.wid):sesKey(P,c.wk,c.wid);
+// the workout she touched last today, finished or not
+function liveSel(){let b=null;for(const [k,s] of Object.entries(P.ses)){if(s.date!==T()||s.skip||!s.wid||(s.kind==='start')!==!!P.start.on||s.kind&&s.kind!=='start')continue;const c={wk:s.wk,wid:s.wid,start:s.kind==='start'};if(keyOf(c)!==k||!c.start&&!weekDays(P.set.split,s.wk).includes(s.wid))continue;if(!b||(s.at||0)>b.at)b={at:s.at||0,c};}return b&&b.c;}
+function homeSel(){const l=liveSel();if(l)return l;const n=nextUp(P);return n?{wk:n.wk,wid:n.wid,start:!!n.start}:null;}
+let DAY=null;
+function dayFor(c){const s=P.ses[keyOf(c)]||{};const mins=s.mins||P.set.mins;const date=s.date||T();
+  if(c.start)return {start:true,wk:c.wk,wid:c.wid,title:START[c.wid].title,lifts:buildStart(P,c.wk,c.wid),mins:30,ses:s};
+  const d=buildDay(P,old(),c.wk,c.wid,mins,date,s.doneSeq);d.ses=s;return d;}
+let sel=null;
+const shownW=(l,e,i)=>{for(let j=i;j>=0;j--){const x=e&&e.sets&&e.sets[j];if(x&&num(x.w)!==null)return fmtW(num(x.w));}return l.w===null||l.w===undefined?'':fmtW(l.w);};
+const unitW=l=>l.eq==='db'?'lb each':'lb';
+function targetText(l){const u=l.u==='s'?' seconds':'',side=l.side?(l.side==='leg'?' a leg':' a side'):'';const range=l.weighted&&(l.k==='L'||l.k==='G')||l.wave?rtxt(l.lo,l.hi):(l.target&&l.target>l.hi?String(l.target):rtxt(l.lo,l.hi));
+  return `${l.sets} ${l.sets===1?'set':'sets'} of ${range}${u}${side}`;}
+function lastSetText(l){if(!l.max)return '';return `Last set: as many good reps as you can, stopping ${l.rir} short.`;}
+function liftHTML(l,s,done){const e=s.entries&&s.entries[l.id]&&s.entries[l.id].ex===l.ex?s.entries[l.id]:null;const mainW=l.w!==null&&l.w!==undefined&&l.weighted?` at <b>${fmtW(l.w)} ${unitW(l)}</b>`:'';
+  let h=`<section class="lift${l.build?' build':''}"><div class="ex-head"><div><h3 class="ex-name">${esc(nm(l.ex))}</h3><div class="tags">${l.build?'<span class="tag b">Builds today</span>':''}${l.heavy?'<span class="tag hv">Heavy day</span>':''}${l.bank?'<span class="tag">Easier after a record</span>':''}${l.swapped?'<span class="tag">Swapped</span>':''}${l.partner?'<span class="tag">Keep it light</span>':''}</div></div>
+  <div class="ex-btn">${sel.start?'':`<button class="btn sm" data-a="swap" data-id="${l.id}">Swap</button>`}<button class="btn sm" data-a="how" data-id="${l.id}">How</button></div></div>
+  <p class="tgt">${targetText(l)}${mainW}. ${lastSetText(l)}</p><p class="why">${esc(l.why||'')}</p>`;
+  h+=`<div class="sets${l.weighted?'':' nw'}"><span class="h">Set</span>${l.weighted?`<span class="h">${l.eq==='db'?'Lb each':'Lb'}</span>`:''}<span class="h">${l.u==='s'?'Seconds':'Reps'}</span>`;
+  for(let i=0;i<l.sets;i++){const x=e&&e.sets[i]||{};const mx=l.max&&i===l.sets-1;h+=`<span class="n">${i+1}</span>`;if(l.weighted)h+=`<input type="text" inputmode="decimal" id="w-${l.id}-${i}" data-l="${l.id}" data-i="${i}" data-f="w" value="${esc(shownW(l,e,i))}" class="${num(x.w)===null?'pre':''}" aria-label="Set ${i+1} weight" ${done?'disabled':''} placeholder="lb">`;
+    h+=`<input type="text" inputmode="numeric" id="r-${l.id}-${i}" data-l="${l.id}" data-i="${i}" data-f="r" value="${esc(x.r??'')}" aria-label="Set ${i+1} ${l.u==='s'?'seconds':'reps'}" ${done?'disabled':''} placeholder="${mx?'max':l.target||l.hi}" class="${mx?'mx':''}">`;}
+  return h+'</div></section>';}
+let CP=null;
+function pairsHTML(d,s,done){let h='';const by=[];for(const l of d.lifts){const p=by.find(x=>x[0].pair&&x[0].pair===l.pair);p?p.push(l):by.push([l]);}
+  for(const g of by){const r=g[g.length-1].rest||(sel.start?60:45);const pr=g[0].pair,n=Math.max(...g.map(l=>l.sets));const head=sel.start?(g.length>1?`Do one set of each, then set up for the next.`:g[0].sets>1?'Rest about a minute between sets.':'One easy set.'):`Superset ${pr}. ${n} ${n===1?'round':'rounds'}, ${RSEC[pr]/60} minutes each. Do both moves, then set up for the next round.${g.length>1&&g[0].sets!==g[1].sets?` In the last round, do only the ${g[0].sets>g[1].sets?'first':'second'} move.`:''}`;
+    h+=`<div class="card pair"${sel.start?'':` id="pair-${pr}"`}><p class="pairhead">${head}</p>${sel.start||done?'':`<div class="clk"><span>Starts at ${mmss(CP.starts[pr])}</span><button class="btn sm" data-a="ckpair" data-p="${pr}">Start superset ${pr}</button></div>`}${g.map(l=>liftHTML(l,s,done)).join('')}${done?'':`<button class="btn wide" data-a="asw" data-ids="${g.map(l=>l.id).join()}">Did it as written${g.some(l=>l.max)?', except the last set':''}</button>`}</div>`;}
+  return h;}
+function rampHTML(d){const g=d.lifts.filter(l=>l.pair==='A');const n=CP.wu;const pc=n===3?[.5,.7,.85]:[.5,.75],rp=n===3?[8,5,2]:[8,4];const f=(l,x)=>l.eq==='bar'?Math.max(45,Math.round(x/5)*5):isDB(l.eq)?rDown(l.eq,Math.max(2.5,x)):rDown(l.eq,Math.max(STEP[l.eq]||5,x));
+  return `<ol class="ol">${pc.map((c,i)=>`<li>${g.map((l,j)=>j&&l.partner?`${esc(nm(l.ex))}, easy x ${i===n-1?5:8}`:l.weighted?`${esc(nm(l.ex))} ${l.w?fmtW(Math.min(l.w,f(l,l.w*c)))+' '+unitW(l):i?'a little heavier':'very light'} x ${rp[i]}`:`${esc(nm(l.ex))}, easy x ${i?3:5}`).join('. Then ')}</li>`).join('')}</ol>`;}
+function circuitName(wid){return (P.circ[wid]&&P.circ[wid].name)||'HIIT circuit';}
+function coolName(wid){return (P.cool[wid]&&P.cool[wid].name)||'Yoga cooldown';}
+function circHTML(d,s,done){const n=d.rounds.length;let h=`<div class="card circ"><div class="ex-head"><h3 class="ex-name">${esc(circuitName(d.wid))}</h3><button class="btn sm" data-a="editcirc">Edit</button></div><p class="tgt">${n} ${n===1?'round':'rounds'}. ${d.work} seconds on, ${d.off} off${n>1?', 45 seconds between rounds':''}.${done?'':` Starts at ${mmss(CP.starts.circ)}.`}</p><ol class="ol">`;
+  for(const c of d.stations){const x=s.circ&&s.circ[c.id]&&s.circ[c.id].ex===c.ex?s.circ[c.id]:{};h+=`<li><div class="st"><div><button class="lk" data-a="howx" data-x="${esc(c.ex)}">${esc(nm(c.ex))}</button><p class="why">${esc(c.why||'')}</p></div>${c.weighted?`<div class="stin"><input type="text" inputmode="decimal" id="cw-${c.id}" data-c="${c.id}" data-f="w" value="${esc(num(x.w)!==null?fmtW(num(x.w)):c.w!==null?fmtW(c.w):'')}" class="${num(x.w)===null?'pre':''}" placeholder="lb" aria-label="${esc(c.ex)} weight" ${done?'disabled':''}><input type="text" inputmode="numeric" id="cr-${c.id}" data-c="${c.id}" data-f="r" value="${esc(x.r??'')}" placeholder="reps" aria-label="${esc(c.ex)} reps in your last round" ${done?'disabled':''}></div>`:`<div class="stin one"><input type="text" inputmode="numeric" id="cr-${c.id}" data-c="${c.id}" data-f="r" value="${esc(x.r??'')}" placeholder="reps" aria-label="${esc(c.ex)} reps in your last round" ${done?'disabled':''}></div>`}</div></li>`;}
+  h+=`</ol><p class="why">Write down the reps from your last round of each station.</p>${done?'':`<div class="row"><button class="btn p" data-a="runcirc">Start the circuit</button><button class="btn" data-a="jumps">${P.set.jumps?'Turn jumps off':'Turn jumps on'}</button></div>`}</div>`;return h;}
+const SIDEP=/lunge|pigeon|half split|twist|figure four|thread|eagle|side bend/i;
+const POSE={'Low lunge':['Back knee down, sink your hips forward, chest tall.','Lie on your back, hug one knee, let the other leg be long.'],'Pigeon, or figure four on the back':['Front shin across, hips level, fold forward gently.','On your back, ankle over the other knee, pull your legs in.'],'Seated forward fold':['Legs long, reach for your shins, soft back.','On your back, one leg up at a time, hands behind the thigh.'],'Lying twist, knees together':['Knees fall to one side, shoulders heavy, look the other way.','Put a pillow under your knees.'],'Half split':['From a low lunge, sit back and straighten the front leg.','On your back, one leg up, hands behind the thigh.'],'Wide-leg forward fold':['Feet wide, hips back, hands to the floor or a bench.','On your back, legs wide up a wall.'],'Figure four on the back':['Ankle over the other knee, pull your legs in.','Keep the bottom foot on the floor.'],'Child’s pose, arms by the sides':['Knees wide, forehead down, arms back beside you.','Hug both knees on your back.'],'Low lunge, holding the back foot if it feels good':['Back knee down. Reach for the back foot only if it feels good.','Lie on your side and hold the top foot behind you.'],'Garland squat, or lying knees to chest':['Feet wide, sink low, elbows inside your knees.','On your back, hug your knees wide.'],'Thread the needle':['On hands and knees, slide one arm under and rest your shoulder down.','Sit and turn gently to each side.'],'Cat-cow':['Round your back as you breathe out, lift gently as you breathe in.','Do it sitting on the bench.'],'Eagle arms':['Cross your elbows, lift them a little, breathe between your shoulder blades.','Hug your own shoulders.'],'Seated side bend':['One hand down, the other reaches over. Keep both hips heavy.','Keep the top hand on your hip.']};
+function coolHTML(d,done){return `<div class="card cool"><div class="ex-head"><h3 class="ex-name">${esc(coolName(d.wid))}</h3><button class="btn sm" data-a="editcool">Edit</button></div><p class="tgt">${Math.round(d.poseSec*d.stretch.length/60)} minutes, ${d.stretch.length} poses for what you just worked.${CP&&!done?` Starts at ${mmss(CP.starts.cool)}.`:''}</p><ol class="ol">${d.stretch.map(p=>`<li>${esc(p)}</li>`).join('')}</ol><p class="why">Finish with five slow breaths.</p>${done?'':'<div class="row"><button class="btn g" data-a="runcool">Start the cooldown</button></div>'}</div>`;}
+function b2bHTML(){const n=streakBefore(P,T());const s=P.ses[keyOf(sel)]||{};if(!n||s.done||hideB2B===T())return '';
+  if(n>=2)return `<div class="notice"><b>You have trained two days in a row.</b> Today is best as a day off. This workout will wait for you.</div>`;
+  if(P.start.on||P.set.level==='beg')return `<div class="notice"><b>You trained yesterday.</b> Take today off while you are getting started. This workout will wait for you.</div>`;
+  const m=s.mins||P.set.mins;return `<div class="notice"><b>You trained yesterday.</b> The 30-minute version fits best today. If a lift comes up short, your weight stays where it is.${m>30?'<div class="row"><button class="btn p" data-a="mins" data-m="30">Use 30 minutes</button><button class="btn" data-a="hideb">Keep '+m+'</button></div>':''}</div>`;}
+let hideB2B=null;
+function viewToday(){sel=selected();if(!P.on)return onboard();
+  if(!sel){if(P.start.on)return startDone();return `<div class="card"><h2 class="big">You finished all 12 weeks.</h2><p>Your thrust and bridge carry on from where they are. The second set of exercises gets written after your first six weeks.</p><div class="row"><button class="btn p" data-a="newcycle">Run the 12 weeks again</button></div></div>`;}
+  const d=DAY=dayFor(sel);CP=sel.start?null:clockPlan(d);const s=d.ses,done=!!s.done;const list=sel.start?['S1','S2']:weekDays(P.set.split,sel.wk);
+  const lv=homeSel();let h=cur&&lv&&keyOf(lv)!==keyOf(sel)?`<button class="btn wide" data-a="live" style="margin-bottom:10px">Go to the workout Blake is on</button>`:'';h+=`<div class="weekbar"><button class="arrow" data-a="wk" data-d="-1" aria-label="Previous week" ${sel.wk===1?'disabled':''}>‹</button><div><b>Week ${sel.wk}</b><span>${sel.start?'Four-week start':'Week '+weekLetter(sel.wk)}</span></div><button class="arrow" data-a="wk" data-d="1" aria-label="Next week" ${sel.wk===(sel.start?4:12)?'disabled':''}>›</button></div>
+  <div class="daytabs">${list.map(w=>{const x=P.ses[keyOf({wk:sel.wk,wid:w,start:sel.start})]||{};return `<button data-a="day" data-w="${w}" class="${w===sel.wid?'on':''}">${x.done?'✓ ':''}${esc((sel.start?START[w].title:W[w].title).split(':')[0])}</button>`;}).join('')}</div>`;
+  h+=`<h2 class="big">${esc(d.title)}</h2>`;
+  if(sel.start)h+=`<p class="sub">${esc(STARTNEW[sel.wk])}</p>`;
+  if(s.skip&&!done)h+=`<div class="notice">You skipped this one. You can still do it.</div>`;
+  if(done)h+=`<div class="done-banner">Done ${niceDate(s.date)}. <button class="lk" data-a="reopen">Fix a number</button> <button class="lk" data-a="result">What changed</button></div><button class="btn p wide" data-a="next" style="margin-bottom:12px">Go to the next workout</button>`;
+  h+=b2bHTML();
+  if(d.easy)h+=`<div class="notice"><b>Easier week.</b> Two sets of everything, same weights, no max sets.</div>`;
+  if(!sel.start&&!done)h+=`<div class="seg" role="group" aria-label="Minutes">${[30,45,60].map(m=>`<button data-a="mins" data-m="${m}" class="${d.mins===m?'on':''}">${m} min</button>`).join('')}</div><p class="note">On the clock, this workout takes ${Math.round(CP.total/60)} minutes. Rounds run back to back. Use what is left of each one to set up the next.</p>`;
+  h+=`<div class="card"><h3 class="ex-name">Warm-up</h3><p class="tgt">${sel.start?'Five slow breaths into your ribs and belly, all the way out. March for a minute, then 10 easy bridges.':'Five slow breaths into your ribs and belly, all the way out. Band seated abduction x 20, glute bridge x 10 with a 2-second squeeze. That takes 2 minutes.'}</p>${sel.start?'':`<p class="tgt">${CP.wu===3?'Three warm-up rounds, because today is heavy':'Two warm-up rounds'}, 90 seconds each:</p>${rampHTML(d)}${done?'':'<div class="row"><button class="btn p" data-a="ckstart">Start the clock</button></div>'}`}</div>`;
+  h+=pairsHTML(d,s,done);
+  if(sel.start){const r=sel.wk>=3?2:1;h+=`<div class="card circ"><h3 class="ex-name">Easy circuit</h3><p class="tgt">${r} ${r===1?'round':'rounds'}, 30 seconds on, 30 off.</p><ol class="ol">${START[sel.wid].circ.map(c=>`<li>${esc(c)}</li>`).join('')}</ol>${done?'':'<div class="row"><button class="btn p" data-a="runcirc">Start the circuit</button></div>'}</div>`;d.stretch=['Low lunge','Figure four on the back','Seated forward fold','Seated side bend'];d.poseSec=30;h+=coolHTML(d,done);h+=checkHTML();}
+  else{h+=circHTML(d,s,done);h+=coolHTML(d,done);}
+  if(!done)h+=`<button class="btn p wide tall" data-a="finish">Finish workout</button><div class="row">${sel.start?'':`<button class="btn" data-a="skip">Skip this one</button>`}<button class="btn" data-a="nogym">No gym today</button><button class="btn" data-a="open">Open gym</button></div>`;
+  return h;}
+function checkHTML(){const c=P.start.checks||{};const all=CHECKS.every(x=>c[x[0]]);const w2=['S1','S2'].every(w=>(P.ses[startKey(2,w)]||{}).done);
+  return `<div class="card"><h3 class="ex-name">Move check</h3><p class="tgt">Your coach ticks these. With all five, you can move on after week 2.</p>${CHECKS.map(x=>`<label class="ck"><input type="checkbox" data-check="${x[0]}" id="ck-${x[0]}" ${c[x[0]]?'checked':''}> ${x[1]}</label>`).join('')}${all&&w2?'<div class="row"><button class="btn p" data-a="moveon">Move on to the 12 weeks</button></div>':''}</div>`;}
+function startDone(){return `<div class="card"><h2 class="big">You finished the four-week start.</h2><p>Your last sets picked your starting weights. The 12 weeks begin at twice a week, 30 minutes, with no jumping. You can change any of that in Settings.</p><div class="row"><button class="btn p" data-a="moveon">Start week 1</button></div></div>${checkHTML()}`;}
+const onboard=()=>`<div class="card"><h2 class="big">Nothing here yet</h2><p>Blake's 12 weeks show up here once she has set them up.</p></div>`;
+const SUB={'3-day full body':'Glutes first every day, push and pull take turns','4-day split':'Two lower days, two upper days','Twice a week':'Two full-body days','Once plus home':'One studio day and one home day'};
+const splitOpts=(c,a)=>Object.keys(SPLITS).map(s=>`<button class="opt${c===s?' cur':''}" data-a="${a}" data-v="${s}">${s}<small>${SUB[s]}</small></button>`).join('');
+// ---- program ----
+function heavyIn(split,wk){const o=[];for(const w of weekDays(split,wk)){const a=W[w].lifts[0];if(a.wave){const s=waveStep(a.ex,wk,P.set.level);o.push([w,s.goal,s.heavy]);}else if(P.set.hinge==='heavy'&&/Romanian/.test(a.ex)&&a.build){const s=waveStep(a.ex,wk,P.set.level);o.push([w,s.goal,s.heavy]);}}return o;}
+function viewProgram(){let h=`<h2 class="big">${esc(P.set.split)}</h2><p class="sub">Week A and Week B are different workouts. The heavy days are marked.</p><div class="map">`;const nx=nextUp(P);
+  for(let wk=1;wk<=12;wk++){const hv=heavyIn(P.set.split,wk);h+=`<div class="mrow"><div class="mw"><b>${wk}</b><span>${weekLetter(wk)}</span></div><div class="mc" style="grid-template-columns:repeat(${weekDays(P.set.split,wk).length},minmax(0,1fr))">`;for(const w of weekDays(P.set.split,wk)){const s=P.ses[sesKey(P,wk,w)]||{};const x=hv.find(q=>q[0]===w);const a=W[w].title.split(': ')[1].replace(/ day.*/,'').replace(/^./,m=>m.toUpperCase());h+=`<button data-a="peek" data-wk="${wk}" data-w="${w}" class="${s.done?'done':''}${nx&&!nx.start&&nx.wk===wk&&nx.wid===w?' next':''}${x&&x[2]?' hv':''}"><b>${s.done?'✓ ':''}${esc(a)}</b><span>${x?x[1]+' reps'+(x[2]?', heavy':''):W[w].lifts[0].lo+' to '+W[w].lifts[0].hi+' reps'}</span></button>`;}h+='</div></div>';}
+  return h+'</div>';}
+function peek(wk,wid){const d=buildDay(P,old(),wk,wid,P.set.mins,T());sheet(`<h3>${esc(d.title)}, week ${wk}</h3><p class="note">${P.set.mins}-minute version. Weights shown are from what you have logged so far.</p><div class="pk">${d.lifts.map(l=>`<div><b>${esc(nm(l.ex))}</b><span>${targetText(l)}${l.w?', '+fmtW(l.w)+' '+unitW(l):''}</span></div>`).join('')}<div><b>${esc(circuitName(wid))}</b><span>${d.stations.map(c=>esc(nm(c.ex))).join(', ')}</span></div><div><b>${esc(coolName(wid))}</b><span>${d.stretch.map(esc).join(', ')}</span></div></div><button class="btn p wide" data-a="goto" data-wk="${wk}" data-w="${wid}">Open this workout</button>`);}
+// ---- history ----
+let hx=null;
+function viewHistory(){const ds=doneSes(P).slice().reverse();const names={};for(const s of doneSes(P))if(!s.kind)for(const e of Object.values(s.entries||{}))if(logged(e).length)names[e.ex]=(names[e.ex]||0)+1;
+  let h='<h2 class="big">History</h2>';const list=Object.keys(names).sort((a,b)=>names[b]-names[a]||a.localeCompare(b));
+  if(list.length){if(!list.includes(hx))hx=list.includes('Barbell hip thrust')?'Barbell hip thrust':list[0];h+=`<div class="card"><label class="fl" for="hx">Exercise</label><select id="hx">${list.map(n=>`<option ${n===hx?'selected':''}>${esc(n)}</option>`).join('')}</select>${chart(hx)}</div>`;}
+  h+=`<div class="card"><h3 class="ex-name">Workouts</h3>${ds.length?ds.map(s=>`<button class="hrow" data-a="hs" data-k="${esc(keyFor(s))}"><b>${esc(sesTitle(s))}</b><span>${niceDate(s.date)}</span></button>`).join(''):'<p class="note">Your finished workouts show here.</p>'}</div>`;
+  const o=Object.entries(old()).filter(([k,s])=>s&&s.date&&Object.values(s.entries||{}).some(e=>logged(e).length)).sort((a,b)=>a[1].date<b[1].date?1:-1);
+  if(o.length)h+=`<div class="card"><h3 class="ex-name">Old program</h3><p class="note">${o.length} workouts, kept as they were.</p>${o.map(([k,s])=>`<button class="hrow" data-a="ho" data-k="${esc(k)}"><b>${niceDate(s.date.slice(0,10))}</b><span>${s.date.slice(0,4)}, ${Object.values(s.entries).filter(e=>logged(e).length).length} exercises</span></button>`).join('')}</div>`;
+  return h;}
+const keyFor=s=>Object.keys(P.ses).find(k=>P.ses[k]===s);
+const sesTitle=s=>s.kind==='open'?'Open gym':s.kind==='nogym'?'No gym day':s.kind==='start'?`${START[s.wid].title}, week ${s.wk} of the start`:`${W[s.wid].title}, week ${s.wk}`;
+function chart(ex){const h=exHist(P,ex,false);const wt=weighted(ex);const pts=h.map(({s,e})=>{const x=logged(e),l=x[x.length-1];return {d:s.date,w:num(l.w)||0,r:num(l.r),v:wt?(EX[ex].g==='K'?num(l.w)||0:e1rm(num(l.w)||0,Math.min(15,num(l.r)))):num(l.r)};});
+  const v=pts.map(p=>p.v),lo=Math.min(...v),hi=Math.max(...v),sp=(hi-lo)||1;const X=i=>pts.length>1?14+i*(292/(pts.length-1)):160,Y=q=>92-(q-lo)/sp*70;
+  const lab=!wt?(EX[ex].k==='H'?'Seconds on the last set':'Reps on the last set'):EX[ex].g==='K'?'Weight on the last set, lb':'Estimated one-rep max, lb';
+  return `<p class="note">${lab}</p><svg viewBox="0 0 320 112" role="img" aria-label="${esc(lab)} from ${Math.round(v[0])} to ${Math.round(v[v.length-1])}"><polyline points="${pts.map((p,i)=>X(i)+','+Y(p.v)).join(' ')}" fill="none" stroke="var(--acc)" stroke-width="2.5" stroke-linejoin="round"/>${pts.map((p,i)=>`<circle cx="${X(i)}" cy="${Y(p.v)}" r="4" fill="var(--acc)"/>`).join('')}<text x="${X(0)}" y="${Y(v[0])-9}" text-anchor="${pts.length>1?'start':'middle'}">${Math.round(v[0])}</text>${pts.length>1?`<text x="306" y="${Y(v[v.length-1])-9}" text-anchor="end">${Math.round(v[v.length-1])}</text>`:''}</svg>
+  <div class="tblw"><table><tr><th>Date</th><th>Last set</th></tr>${pts.slice().reverse().map(p=>`<tr><td>${niceDate(p.d)}</td><td>${wt?fmtW(p.w)+' lb x ':''}${p.r}${EX[ex].k==='H'?' seconds':wt?'':' reps'}</td></tr>`).join('')}</table></div>`;}
+function sesSheet(k){const s=P.ses[k];const row=(n,x)=>`<div><b>${esc(n)}</b><span>${x.map(q=>num(q.w)?`${fmtW(num(q.w))} x ${esc(q.r)}`:esc(q.r)).join(', ')}</span></div>`;
+  sheet(`<h3>${esc(sesTitle(s))}</h3><p class="note">${niceDate(s.date)}${s.mins?', '+s.mins+' minutes':''}</p><div class="pk">${Object.values(s.entries||{}).filter(e=>logged(e).length).map(e=>row(e.ex,logged(e))).join('')}${Object.values(s.circ||{}).filter(e=>num(e.r)!==null).map(e=>row(e.ex+' (circuit)',[e])).join('')}</div>${s.kind==='open'||s.kind==='nogym'?'':`<button class="btn wide" data-a="hopen" data-k="${esc(k)}">Open this workout</button>`}`);}
+// ---- settings ----
+
+function viewSettings(){const s=P.set;const seg=(k,o,c)=>`<div class="seg">${o.map(([v,t])=>`<button data-a="set" data-k="${k}" data-v="${v}" class="${String(c)===String(v)?'on':''}">${t}</button>`).join('')}</div>`;const nx=nextUp(P);const ew=nx&&!nx.start?Math.min(12,(schedule(s.split).filter(x=>x.wk===nx.wk).some(x=>(P.ses[sesKey(P,x.wk,x.wid)]||{}).done)?nx.wk+1:nx.wk)):null;
+  let h=`<h2 class="big">Settings</h2><div class="card"><h3 class="ex-name">Your training</h3>${splitOpts(s.split,'split')}</div>
+  <div class="card"><h3 class="ex-name">Level</h3>${seg('level',[['adv','Advanced'],['int','Intermediate'],['beg','Beginner']],s.level)}<p class="note">Last sets stop about ${LEVELS[s.level].rir} ${LEVELS[s.level].rir===1?'rep':'reps'} short.</p>
+  <h3 class="ex-name">Minutes</h3>${seg('mins',[[30,'30'],[45,'45'],[60,'60']],s.mins)}
+  <h3 class="ex-name">Jumps in the circuits</h3>${seg('jumps',[[true,'On'],[false,'Off']],s.jumps)}
+  <h3 class="ex-name">Chest work</h3>${seg('chest',[['light','Light'],['none','None']],s.chest)}
+  <h3 class="ex-name">Hinges</h3>${seg('hinge',[['reps','12 to 15 reps'],['heavy','Heavier']],s.hinge)}<p class="note">If a surgeon, doctor or physical therapist has given you limits, theirs come first. Tell your trainer and use Swap.</p></div>`;
+  if(ew){const on=s.easyWk===P.cyc+':'+ew;h+=`<div class="card"><h3 class="ex-name">Make week ${ew} easier</h3><p class="note">Two sets of everything, same weights, no max sets.</p><button class="btn wide${on?' g':''}" data-a="easy" data-wk="${ew}">${on?'Week '+ew+' is easier. Tap to undo':'Make week '+ew+' easier'}</button></div>`;}
+  const kp=Object.entries(s.kept);if(kp.length)h+=`<div class="card"><h3 class="ex-name">Swaps you kept</h3>${kp.map(([a,b])=>`<div class="hrow"><b>${esc(nm(b))}</b><span>for ${esc(nm(a))} <button class="lk" data-a="unkeep" data-x="${esc(a)}">Undo</button></span></div>`).join('')}</div>`;
+  h+=`<div class="card"><h3 class="ex-name">Four-week start</h3><p class="note">${P.start.on?'On. It ends by itself after week 4.':'For someone new to lifting.'}</p><button class="btn wide" data-a="${P.start.on?'moveon':'starton'}">${P.start.on?'Go to the 12 weeks now':'Use the four-week start'}</button></div>
+  <div class="card"><h3 class="ex-name">This view</h3><p class="note">${HOST.DEMO?'This is a preview, so there is no sign-in yet.':`Signed in as ${esc(HOST.me()?HOST.me().name:'')}.`} Nothing here can change Blake's log. She changes these settings in her own app.</p>${HOST.DEMO?'':'<button class="btn wide" data-a="signout">Sign out</button>'}</div>
+  <p class="note">Program ${PROGRAM_VERSION}.</p>`;return h;}
+// ---- sheets ----
+let lastFocus=null;
+function sheet(h){lastFocus=document.activeElement;$('sheet').innerHTML=h+'<button class="btn wide" data-a="close">Close</button>';lock($('sheet'));$('sheet').hidden=false;$('sheetBg').hidden=false;$('sheet').scrollTop=0;$('sheet').focus();}
+function closeSheet(){$('sheet').hidden=true;$('sheetBg').hidden=true;if(lastFocus&&lastFocus.isConnected)lastFocus.focus();if(pend)redraw();}
+function cueOf(ex){return P.cue[ex]||(EX[ex]?EX[ex].cue:SEX[ex]?SEX[ex].cue:'');}
+function howSheet(ex,easy){sheet(`<h3>${esc(nm(ex))}</h3><p>${esc(cueOf(ex))}</p>${easy?`<p><b>Easier version:</b> ${esc(easy)}</p>`:''}<p class="note">If your belly pushes outward on a core move, or anything feels wrong, stop and use the swap.</p>`);}
+function swapOptions(l){const seen=new Set([l.orig]);const o=[[l.orig,'As written']];for(const x of l.sw)if(EX[x]&&!seen.has(x)){seen.add(x);o.push([x,'First choice']);}
+  const used=new Set(DAY.lifts.filter(q=>q.id!==l.id).map(q=>q.ex).concat(DAY.stations.map(q=>q.ex)));
+  if(l.id!=='C1'||l.g!=='CH')for(const x in EX)if(EX[x].g===l.g&&!seen.has(x)&&!used.has(x)&&!['X','J','M'].includes(EX[x].k)&&!/ackpack|couch|stair|counter|wall|cans|Skip/.test(x)){seen.add(x);o.push([x,'']);}
+  return o;}
+function swapSheet(id){const l=DAY.lifts.find(x=>x.id===id);sheet(`<h3>Swap ${esc(nm(l.orig))}</h3><p class="note">These are the moves Blake can pick from. A swap keeps its own weights.</p>${swapOptions(l).map(([x,t])=>`<button class="opt${x===l.ex?' cur':''}" data-a="pick" data-id="${id}" data-x="${esc(x)}">${esc(nm(x))}${t?`<small>${t}</small>`:''}</button>`).join('')}`);}
+function resultSheet(c){const s=P.ses[keyOf(c)];if(c.start){sheet(`<h3>Nice work.</h3><p>${c.wk===4?'Those last sets help pick your starting weights.':'Same moves next time. Repeating them is how they get easy.'}</p>`);return;}
+  const rows=[];for(const id in s.entries){const e=s.entries[id];if(!logged(e).length)continue;if(e.wave){const st=tmState(P,old(),e.ex,s.doneSeq+1);const w=waveStep(e.ex,Math.min(12,s.wk+2),s.level);const nw=r25(st.tm*PCT[st.reset?w.low:w.goal]*(st.bank?.95:1));rows.push([e.ex,s.wk<=10?`Next time ${Math.max(45,nw)} lb for ${st.reset?w.low:w.goal}.`:'',st.msg]);}
+    else{const m=EX[e.ex];const p=accPlan(P,old(),{ex:e.ex,g:m.g,lo:e.lo,hi:e.hi,kind:m.k==='M'?'L':undefined},null,s.doneSeq+1);rows.push([e.ex,weighted(e.ex)?(p.w!==null?`Next time ${fmtW(p.w)} lb${m.eq==='db'?' each':''}.`:''):`Next time ${p.target}${m.k==='H'?' seconds':' reps'}.`,p.why]);}}
+  for(const id in s.circ){const e=s.circ[id];if(num(e.r)===null||!weighted(e.ex))continue;const p=circPlan(P,old(),e.ex,s.doneSeq+1);if(p.w!==null)rows.push([e.ex+' (circuit)',`Next time ${fmtW(p.w)} lb.`,p.why]);}
+  sheet(`<h3>${esc(W[s.wid].title)} is done</h3><div class="pk">${rows.map(r=>`<div><b>${esc(nm(r[0]))}</b><span><strong>${esc(r[1])}</strong> ${esc(r[2])}</span></div>`).join('')||'<div><span>No sets logged, so nothing changes.</span></div>'}</div>`);}
+// ---- the timers run only on Blake's phone ----
+function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,3500);}
+// ---- actions ----
+const setCur=(wk,wid,start)=>{cur={wk,wid,start:!!start};};
+const A={
+  close:closeSheet,
+  day:b=>{setCur(sel.wk,b.w,sel.start);render();},
+  wk:b=>{const wk=sel.wk+ +b.d;setCur(wk,sel.start?'S1':weekDays(P.set.split,wk)[0],sel.start);render();},
+  goto:b=>{setCur(+b.wk,b.w);closeSheet();location.hash='today';render();},peek:b=>peek(+b.wk,b.w),
+  live:()=>{cur=null;render();scrollTo(0,0);},
+  next:()=>{const n=nextUp(P);cur=n?{wk:n.wk,wid:n.wid,start:!!n.start}:null;render();scrollTo(0,0);},
+  swap:b=>swapSheet(b.id),how:b=>{const l=DAY.lifts.find(x=>x.id===b.id);howSheet(l.ex,l.easy||(l.sw&&!l.swapped?l.sw.map(nm).join(' or '):''));},howx:b=>howSheet(b.x),
+  result:()=>resultSheet(sel),
+  hs:b=>sesSheet(b.k),hopen:b=>{const s=P.ses[b.k];if((s.kind==='start')!==P.start.on){toast('That workout belongs to the four-week start.');return;}cur={wk:s.wk,wid:s.wid,start:s.kind==='start'};closeSheet();location.hash='today';render();},
+  ho:b=>{const s=old()[b.k];sheet(`<h3>${niceDate(s.date.slice(0,10))}, old program</h3><div class="pk">${Object.values(s.entries).filter(e=>logged(e).length).map(e=>`<div><b>${esc(e.exercise)}</b><span>${logged(e).map(q=>num(q.w)?`${esc(q.w)} x ${esc(q.r)}`:esc(q.r)).join(', ')}</span></div>`).join('')}</div>`);},
+  signout:async()=>{await HOST.signOut();forget();setPhase('signin');render();},
+  resign:()=>{setPhase('signin');render();},again:()=>start(),toforgot:()=>{setPhase('forgot');render();},tosignin:()=>{setPhase('signin');render();}
+};
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(b){ev.preventDefault();if(!b.disabled&&Object.hasOwn(A,b.dataset.a))A[b.dataset.a](b.dataset,b);return;}if(ev.target.id==='sheetBg')closeSheet();});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!$('sheet').hidden)closeSheet();});
+document.addEventListener('change',ev=>{if(ev.target.id==='hx'){hx=ev.target.value;ev.target.blur();render();}});
+// ---- draw ----
+let lastHash='';
+function render(){pend=false;bar();if(phase!=='in'){$('main').innerHTML=authHTML();return;}const h=(location.hash||'#today').slice(1);const v={today:viewToday,program:viewProgram,history:viewHistory,options:viewSettings}[h]||viewToday;if(!P.on&&h!=='options'){$('main').innerHTML=viewToday();}else $('main').innerHTML=v();lock($('main'));document.querySelectorAll('nav a').forEach(a=>{const on=a.hash==='#'+h||(!location.hash&&a.hash==='#today');a.classList.toggle('on',on);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');});if(h!==lastHash){lastHash=h;scrollTo(0,0);}}
+addEventListener('hashchange',()=>{closeSheet();render();});
+start();
+}
+
+</script>
+</body>
+</html>
