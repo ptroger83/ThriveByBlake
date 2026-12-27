@@ -177,7 +177,7 @@ return {last,who,signIn,forgot,signOut,oldLog,get,set,stamp,live,HOME,me:()=>me}
 </script>
 <script>
 // Generated from the program file. Do not edit by hand.
-const PROGRAM_VERSION="12w-6";
+const PROGRAM_VERSION="12w-7";
 const EX={
 "Barbell hip thrust": {
 "k": "M",
@@ -1265,11 +1265,11 @@ const fmtW=w=>w===null||w===undefined?'':String(Math.round(w*100)/100);
 
 // ---- program shape ----
 const LEVELS={adv:{name:'Advanced',rir:1},int:{name:'Intermediate',rir:2},beg:{name:'Beginner',rir:3}};
-// reps for week pairs 1-2, 3-4 (heavy), 5-6, 7-8, 9-10 (heavy), 11-12
-const WAVE={adv:[8,6,8,6,5,10],int:[8,6,10,8,6,10],beg:[10,8,12,10,8,12]};
+// hip thrust reps for weeks 1 to 12: lighter, medium, heavy, every three weeks
+const WAVE={adv:[10,8,6,10,8,6,10,8,5,10,8,5],int:[10,8,6,10,8,6,10,8,6,10,8,6],beg:[12,10,8,12,10,8,12,10,8,12,10,8]};
 const PCT={12:.70,10:.75,8:.80,6:.85,5:.875};
-const heavyPair=i=>i===1||i===4;
-// optional heavier hinge: heavy weeks 5, 6, 11, 12
+const heavyWeek=wk=>wk%3===0;
+// optional heavier hinge, by week pair: heavy weeks 5, 6, 11, 12
 const HWAVE=[10,8,6,10,8,6];
 const GL=['T','H','K'];
 const JUMPS=new Set(Object.keys(EX).filter(n=>EX[n].k==='J'));
@@ -1362,8 +1362,8 @@ function seedFor(P,old,ex,eq,lo,hi){
   return null;}
 
 // ---- lifts with a working max: the thrust, and the hinges when the heavier setting is on ----
-function waveStep(name,wk,level,s){const i=Math.floor((wk-1)/2);if(name==='Barbell hip thrust'){const g=WAVE[level][i];return {goal:g,heavy:heavyPair(i),low:WAVE[level][0]};}
-  const g=HWAVE[i];return {goal:g,heavy:g===6,low:10};}
+function waveStep(name,wk,level){if(name==='Barbell hip thrust')return {goal:WAVE[level][wk-1],heavy:heavyWeek(wk),low:WAVE[level][0]};
+  const g=HWAVE[Math.floor((wk-1)/2)];return {goal:g,heavy:g===6,low:10};}
 function initTM(P,old,name){const o=oldBest(old,name);if(o)return {tm:.9*o.e1,src:'old',date:o.date};
   if(name==='Barbell hip thrust'){const s=startEst(P,'S2','M1');if(s)return {tm:.9*s,src:'start'};}
   return {tm:null};}
@@ -1484,6 +1484,10 @@ const startKey=(wk,wid)=>'s'+wk+'-'+wid;
 function nextUp(P){if(P.start.on){const n=startSchedule().find(x=>!(P.ses[startKey(x.wk,x.wid)]||{}).done);return n?Object.assign({start:true},n):null;}
   // a finished or skipped workout is passed over; the order holds whatever the calendar says
   return schedule(P.set.split).find(x=>{const s=P.ses[sesKey(P,x.wk,x.wid)];return !(s&&(s.done||s.skip));})||null;}
+// the next workout after this one, in the split she is on, that has the same lift: its weight and reps
+function nextOf(P,old,s,ex,date){const list=schedule(P.set.split);let i=list.findIndex(x=>x.wk===s.wk&&x.wid===s.wid);if(i<0)i=list.findIndex(x=>x.wk>s.wk)-1;if(i<-1)return null;
+  for(const x of list.slice(i+1)){const d=P.ses[sesKey(P,x.wk,x.wid)];if(d&&(d.skip||(d.done&&d.doneSeq<=s.doneSeq)))continue;const l=buildDay(P,old,x.wk,x.wid,P.set.mins,date,s.doneSeq+1).lifts.find(q=>q.ex===ex&&q.wave);if(l)return {wk:x.wk,wid:x.wid,w:l.w,goal:l.wave.goal,heavy:l.wave.heavy};}
+  return null;}
 const NOJUMPLIST=()=>Object.values(W).flatMap(d=>d.circ.map(c=>c.ex)).filter(e=>JUMPS.has(e));
 
 // ---- the round clock: every round starts on time, and rest is whatever is left in the round ----
@@ -1735,7 +1739,7 @@ function circSwap(id){const c=DAY.stations.find(x=>x.id===id);sheet(`<h3>Swap ${
 function circEdit(){const wid=sel.wid,c=P.circ[wid]||{};const all=[...new Set(Object.values(W).flatMap(d=>d.circ.flatMap(x=>[x.ex,...x.sw])).concat(LUNGES))].filter(x=>x!=='Skip it').sort();const st=stationsFor(P,wid);sheet(`<h3>Edit this circuit</h3><p class="note">Changes stay for every time this workout comes around.</p><label class="fl" for="cn">Name</label><input type="text" id="cn" value="${esc(c.name||'')}" placeholder="HIIT circuit">${st.map((x,i)=>`<label class="fl" for="cs${i}">Station ${i+1}</label><select id="cs${i}">${all.map(n=>`<option ${n===x.ex?'selected':''}>${esc(n)}</option>`).join('')}</select>`).join('')}<div class="row"><button class="btn p" data-a="savecirc">Save</button><button class="btn" data-a="resetcirc">Back to the original</button></div>`);}
 function coolEdit(){const wid=sel.wid,c=P.cool[wid]||{},ps=c.poses||W[wid].stretch;sheet(`<h3>Edit this cooldown</h3><label class="fl" for="kn">Name</label><input type="text" id="kn" value="${esc(c.name||'')}" placeholder="Yoga cooldown">${ps.map((x,i)=>`<label class="fl" for="kp${i}">Pose ${i+1}</label><input type="text" id="kp${i}" list="poses" value="${esc(x)}">`).join('')}<datalist id="poses">${Object.keys(POSE).map(x=>`<option value="${esc(x)}">`).join('')}</datalist><div class="row"><button class="btn p" data-a="savecool">Save</button><button class="btn" data-a="resetcool">Back to the original</button></div>`);}
 function resultSheet(c){const s=P.ses[keyOf(c)];if(c.start){sheet(`<h3>Nice work.</h3><p>${c.wk===4?'Those last sets help pick your starting weights.':'Same moves next time. Repeating them is how they get easy.'}</p>`);return;}
-  const rows=[];for(const id in s.entries){const e=s.entries[id];if(!logged(e).length)continue;if(e.wave){const st=tmState(P,old(),e.ex,s.doneSeq+1);const w=waveStep(e.ex,Math.min(12,s.wk+2),s.level);const nw=r25(st.tm*PCT[st.reset?w.low:w.goal]*(st.bank?.95:1));rows.push([e.ex,s.wk<=10?`Next time ${Math.max(45,nw)} lb for ${st.reset?w.low:w.goal}.`:'',st.msg]);}
+  const rows=[];for(const id in s.entries){const e=s.entries[id];if(!logged(e).length)continue;if(e.wave){const st=tmState(P,old(),e.ex,s.doneSeq+1);const n=nextOf(P,old(),s,e.ex,T());rows.push([e.ex,n&&n.w?`Next time ${n.w} lb for ${n.goal}.`:'',st.msg]);}
     else{const m=EX[e.ex];const p=accPlan(P,old(),{ex:e.ex,g:m.g,lo:e.lo,hi:e.hi,kind:m.k==='M'?'L':undefined},null,s.doneSeq+1);rows.push([e.ex,weighted(e.ex)?(p.w!==null?`Next time ${fmtW(p.w)} lb${m.eq==='db'?' each':''}.`:''):`Next time ${p.target}${m.k==='H'?' seconds':' reps'}.`,p.why]);}}
   for(const id in s.circ){const e=s.circ[id];if(num(e.r)===null||!weighted(e.ex))continue;const p=circPlan(P,old(),e.ex,s.doneSeq+1);if(p.w!==null)rows.push([e.ex+' (circuit)',`Next time ${fmtW(p.w)} lb.`,p.why]);}
   sheet(`<h3>${esc(W[s.wid].title)} is done</h3><div class="pk">${rows.map(r=>`<div><b>${esc(nm(r[0]))}</b><span><strong>${esc(r[1])}</strong> ${esc(r[2])}</span></div>`).join('')||'<div><span>No sets logged, so nothing changes.</span></div>'}</div>`);}
