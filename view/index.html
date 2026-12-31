@@ -1514,7 +1514,7 @@ function accPlan(P,old,slot,date,beforeSeq){const ex=slot.ex,m=EX[ex],eq=m.eq,k=
     const tooHeavy=lunge=>{w=lunge&&lr>=eLo-2?down1(eq,lw):Math.min(down1(eq,lw),rNear(eq,fromMax(eq,lw,lr,add,e.lo||lo,eHi,lunge)));low=false;tgt=hi;why=w<lw?`Last set was ${lr}, so it comes down.`:'Already the lightest. Use the swap if it is too heavy.';};
     const miss=()=>{if(e.max){tooHeavy(k==='G');return;}if(b2){w=lw;why='Second day in a row, so a short set changes nothing.';return;}
       if(low||lr<=eLo-3){w=down1(eq,lw);why=w<lw?`Last set was ${lr}, so one step lighter.`:'Already the lightest. Use the swap if it is too heavy.';low=false;tgt=hi;}else{w=lw;low=true;why=`Last set was ${lr}, under ${eLo}. Same weight, one more try.`;}};
-    const stay=()=>{w=lw;low=false;tgt=Math.min(20,Math.max(tgt,Math.min(20,lr+1)));why=`The next weight is a big jump, so add reps first. Aim for ${tgt}.`;if(tgt>=20&&lr>=20)why='The next weight is a big jump. Stay at 20 slow reps, or use the band or cable swap.';};
+    const stay=()=>{w=lw;low=false;tgt=Math.min(20,Math.max(tgt,Math.min(20,lr+1)));why=`The next weight is a big jump, so add reps first. Aim for ${tgt}.`;if(tgt>=20&&lr>=20)why='The next weight is a big jump. Stay at 20 slow reps, or use a swap.';};
     const nx=up1(eq,lw);
     if(lw<=0){w=null;why='Log a weight and the next one can be worked out.';i++;continue;}
     if(k==='C'){const good=x.length>=2&&x.every(q=>num(q.r)>=15);chest=good?chest+1:0;if(chest>=2){w=nx;chest=0;why='Every set reached 15 twice running, so one step up.';low=false;}else if(lr<eLo)miss();else{w=lw;low=false;why=good?'Every set reached 15. Once more and it goes up.':'Same weight, with about 3 left on every set.';}}
